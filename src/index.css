@@ -1,0 +1,75 @@
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Mr. Aly Eldeen design tokens */
+    --background: 17 25 35;
+    --surface: 32 44 57;
+    --accent: 195 164 107;
+    --text: 233 237 242;
+    --muted: 148 163 184;
+    --border: 45 58 77;
+
+    /* shadcn/ui theme variables (mirror the design tokens) */
+    --foreground: var(--text);
+    --primary: 59 130 246;
+    --primary-foreground: 17 24 39;
+    --secondary: var(--surface);
+    --secondary-foreground: var(--text);
+    --muted: var(--surface);
+    --muted-foreground: 148 163 184;
+    --accent: 59 130 246;
+    --accent-foreground: 17 24 39;
+    --destructive: 220 38 38;
+    --destructive-foreground: var(--text);
+    --input: var(--border);
+    --ring: var(--accent);
+    --radius: 0.625rem;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    @apply font-sans;
+  }
+
+  body {
+    background-color: rgb(var(--background));
+    color: rgb(var(--text));
+    margin: 0;
+    font-family:
+      system-ui,
+      -apple-system,
+      'Segoe UI',
+      Roboto,
+      'Helvetica Neue',
+      Arial,
+      'Noto Sans Arabic',
+      'Segoe UI Arabic',
+      sans-serif;
+    line-height: 1.5;
+  }
+
+  .rtl-layout {
+    direction: rtl;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    @apply text-muted/60;
+  }
+
+  * {
+    @apply border-border outline-ring/50;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
