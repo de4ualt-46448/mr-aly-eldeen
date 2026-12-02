@@ -1,5 +1,3 @@
-import React from "react"
-import { Navbar } from "@/components/layout/Navbar"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -77,18 +75,21 @@ export function CertificatesPage() {
         </CardHeader>
         <CardContent className="pt-0">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {ACHIEVEMENTS.map((a) => (
-              <Card
-                key={a.title}
-                className="flex items-center gap-3 p-4 border-border/50 hover:border-primary/50 transition"
-              >
-                <Icon className="h-5 w-5 text-amber-500 shrink-0" />
-                <div>
-                  <p className="font-semibold text-text">{a.title}</p>
-                  <p className="text-xs text-muted">{a.desc}</p>
-                </div>
-              </Card>
-            ))}
+            {ACHIEVEMENTS.map((a) => {
+              const Icon = a.icon
+              return (
+                <Card
+                  key={a.title}
+                  className="flex items-center gap-3 p-4 border-border/50 hover:border-primary/50 transition"
+                >
+                  <Icon className="h-5 w-5 text-amber-500 shrink-0" />
+                  <div>
+                    <p className="font-semibold text-text">{a.title}</p>
+                    <p className="text-xs text-muted">{a.desc}</p>
+                  </div>
+                </Card>
+              )
+            })}
           </div>
         </CardContent>
       </div>

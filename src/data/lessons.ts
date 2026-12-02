@@ -141,7 +141,7 @@ export const LESSONS: Lesson[] = [
 ]
 
 export function getLessonById(id: string) {
-  return LESSONS.find((l) => l.id)
+    return LESSONS.find((l) => l.id === id)
 }
 
 export function getLessonsForGrade(gradeId: GradeId) {

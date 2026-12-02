@@ -95,6 +95,34 @@ create policy "enrollments: admin read all" on enrollments
   );
 
 -- ---------------------------------------------------------------------------
+-- Extended profile fields (student / parent signup)
+-- Collected on SignupPage and stored via auth.signUp user_metadata + profiles row.
+-- ---------------------------------------------------------------------------
+alter table profiles
+  add column if not exists student_phone text;
+
+alter table profiles
+  add column if not exists parent_phone text;
+
+alter table profiles
+  add column if not exists relationship text
+    check (relationship in ('father', 'mother', 'other'));
+
+-- ---------------------------------------------------------------------------
+-- Admin setup (run once in Supabase, not in the frontend)
+-- 1. Create the admin user in Authentication > Users (email + password).
+-- 2. Insert/update their profiles row with role = 'admin'.
+--    INSERT INTO profiles (id, email, full_name, role)
+--    VALUES ('<auth-users.id>', '<email>', '<name>', 'admin')
+--    ON CONFLICT (id) DO UPDATE SET role = 'admin';
+-- 3. Frontend never stores a hardcoded admin password; access is role-gated.
+--
+-- Google provider setup (run once in Supabase dashboard)
+-- Authentication > Providers > Google: enable, set Client ID/Secret,
+-- and add the redirect URL (e.g. http://localhost:5175/auth/callback
+-- and your production URL) to Redirect URLs.
+--
+-- ---------------------------------------------------------------------------
 -- Lessons / content (same as src/data/lessons.ts source of truth)
 -- ---------------------------------------------------------------------------
 create table lessons (

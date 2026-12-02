@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom"
-import { Navbar } from "@/components/layout/Navbar"
 import {
   BookOpen,
   Star,
@@ -54,12 +53,11 @@ const STATS = [
 export function HomePage() {
   return (
     <div className="min-h-screen bg-background text-text">
-      <Navbar />
-      <main>
+            <main>
         {/* Hero */}
         <section className="px-4 sm:px-6 lg:px-8 py-20 lg:py-28 text-center">
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
-            المنصة الرائدة<span className="text-primary"> للتعلم الرياضي</span>
+            المنصة الرائدة للتعلم الرياضي
           </h1>
           <p className="text-lg text-muted max-w-2xl mx-auto mb-10 leading-relaxed">
             منهج رياضيات للصفوف الأولى والثانية والثالثة الإعدادية، شرح تفاعلي،
@@ -152,7 +150,7 @@ export function HomePage() {
             <p className="text-primary-foreground/90 mb-8 max-w-lg mx-auto">
               اختر صفك وابدأ درسك الأول الآن، التسجيل مجاني ومفتوح للجميع.
             </p>
-            <Button className="bg-background text-primary hover:bg-primary/90 px-8 py-3 text-lg" asChild>
+            <Button className="bg-background text-primary hover:bg-white/10 px-8 py-3 text-lg" asChild>
               <Link to="/grades">
                 اختر صفك الدراسي <ArrowRight className="ml-2 h-4 w-4" />
               </Link>

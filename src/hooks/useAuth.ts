@@ -7,23 +7,48 @@ export function useAuth() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    const { data: { user } } = supabase.auth.getUser()
-    setUser(mapUser(user))
-    setLoading(false)
+    let mounted = true
+    let subscription: any
 
-    const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(mapUser(session?.user ?? null))
-      setLoading(false)
-    })
+    const loadUser = async () => {
+      try {
+        const { data } = await supabase.auth.getUser()
+        if (mounted) setUser(mapUser(data?.user ?? null))
+      } catch {
+        if (mounted) setUser(null)
+      } finally {
+        if (mounted) setLoading(false)
+      }
+    }
+    loadUser()
+
+    try {
+      const { data } = supabase.auth.onAuthStateChange(
+        (_event, session) => {
+          if (!mounted) return
+          setUser(mapUser(session?.user ?? null))
+          setLoading(false)
+        }
+      )
+      subscription = data?.subscription
+    } catch {
+      if (mounted) setLoading(false)
+    }
 
     return () => {
+      mounted = false
       subscription?.unsubscribe()
     }
   }, [])
 
   const signOut = useCallback(async () => {
-    await supabase.auth.signOut()
+    try {
+      await supabase.auth.signOut()
+    } catch {
+      // ignore sign-out errors
+    }
     setUser(null)
+    setLoading(false)
   }, [])
 
   return { user, loading, signOut, authenticated: !!user }
@@ -39,6 +64,12 @@ function mapUser(u: any): User | null {
     avatar_url: u.user_metadata?.avatar_url,
     created_at: u.created_at ?? "",
   }
+}
+
+export function getHomePath(role: Role) {
+  if (role === "admin") return "/admin"
+  if (role === "teacher") return "/teacher/classes"
+  return "/dashboard"
 }
 
 type Role = User["role"]

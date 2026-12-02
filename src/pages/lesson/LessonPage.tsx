@@ -1,6 +1,5 @@
 import React from "react"
 import { useParams, useNavigate, Link } from "react-router-dom"
-import { Navbar } from "@/components/layout/Navbar"
 import { getLessonsForGrade, getGradeById } from "@/data/lessons"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -58,8 +57,7 @@ export function LessonPage() {
   if (!grade || lessons.length === 0) {
     return (
       <div className="px-4 sm:px-6 lg:px-8 py-10">
-        <Navbar />
-        <div className="max-w-xl mx-auto">
+                <div className="max-w-xl mx-auto">
           <h1 className="text-2xl font-bold text-text mb-2">الدرس غير موجود</h1>
           <p className="text-muted">لم يتم العثور على دروس لهذا الصف.</p>
           <Button asChild className="mt-4">
@@ -72,8 +70,7 @@ export function LessonPage() {
 
   return (
     <div className="min-h-screen bg-background text-text">
-      <Navbar />
-      <div className="px-4 sm:px-6 lg:px-8 py-8">
+            <div className="px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex items-center justify-between mb-6">
           <Link to="/grades" className="text-sm text-primary hover:underline flex items-center gap-2">
             <ChevronLeft className="h-4 w-4" /> العودة للصفوف
@@ -89,7 +86,7 @@ export function LessonPage() {
               <div className="flex items-center gap-2 mb-2">
                 <BookOpen className="h-5 w-5 text-primary" />
                 <CardTitle className="text-xl">{lesson.title}</CardTitle>
-              </CardHeader>
+              </div>
               <CardDescription className="text-sm">
                 {grade.name} • الرياضيات
               </CardDescription>

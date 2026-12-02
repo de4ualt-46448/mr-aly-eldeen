@@ -1,10 +1,8 @@
 import React, { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
-import { Navbar } from "@/components/layout/Navbar"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Mail, Lock } from "lucide-react"
 import {
   Card,
   CardContent,
@@ -15,6 +13,9 @@ import {
 } from "@/components/ui/card"
 import { useToast } from "@/components/ui/toast"
 import { supabase } from "@/lib/supabase"
+import { getHomePath } from "@/hooks/useAuth"
+
+type Role = "student" | "teacher" | "admin"
 
 export function LoginPage() {
   const [email, setEmail] = useState("")
@@ -27,13 +28,14 @@ export function LoginPage() {
     e.preventDefault()
     setLoading(true)
     try {
-      const { error } = await supabase.auth.signInWithPassword({
+      const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password,
       })
       if (error) throw error
+      const role = (data.user?.user_metadata?.role as Role) ?? "student"
       toast({ title: "تم تسجيل الدخول", description: "مرحباً بك مرة أخرى." })
-      navigate("/dashboard", { replace: true })
+      navigate(getHomePath(role), { replace: true })
     } catch {
       toast({
         title: "تعذر تسجيل الدخول",
@@ -46,10 +48,28 @@ export function LoginPage() {
     }
   }
 
+  const handleGoogle = async () => {
+    setLoading(true)
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+      })
+      if (error) throw error
+    } catch {
+      toast({
+        title: "تعذر تسجيل الدخول عبر جوجل",
+        description:
+          "فعّل موفر Google في Supabase وأضف رابط إعادة التوجيه في إعدادات المصادقة.",
+        variant: "destructive",
+      })
+    } finally {
+      setLoading(false)
+    }
+  }
+
   return (
     <div className="min-h-screen bg-background text-text">
-      <Navbar />
-      <div className="px-4 sm:px-6 lg:px-8 py-12">
+            <div className="px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-md mx-auto">
           <div className="mb-8 text-center">
             <Link
@@ -106,7 +126,7 @@ export function LoginPage() {
             </CardContent>
             <CardFooter className="pt-6">
               <div className="grid grid-cols-2 gap-3">
-                <Button variant="outline" className="w-full" onClick={() => {}}>
+                <Button variant="outline" className="w-full" onClick={handleGoogle}>
                   Google
                 </Button>
                 <Button variant="outline" className="w-full" onClick={() => {}}>

@@ -6,24 +6,44 @@ import {
   School,
   Certificate,
   LogIn,
+  LogOut,
   Menu,
   X,
 } from "lucide-react"
 import { useState } from "react"
 import { cn } from "@/lib/utils"
+import { useAuth } from "@/hooks/useAuth"
+import type { Role } from "@/types"
 
-const NAV_ITEMS = [
+const PUBLIC_ITEMS = [
   { href: "/", label: "الرئيسية", icon: Home },
   { href: "/grades", label: "الصفوف", icon: GraduationCap },
-  { href: "/dashboard", label: "لوحة الطالب", icon: LayoutDashboard },
-  { href: "/teacher", label: "لوحة المعلم", icon: School },
   { href: "/certificates", label: "الشهادات", icon: Certificate },
-  { href: "/login", label: "تسجيل الدخول", icon: LogIn },
 ]
+
+const ROLE_ITEMS: Record<Role, { href: string; label: string; icon: any }[]> = {
+  student: [
+    { href: "/dashboard", label: "لوحة الطالب", icon: LayoutDashboard },
+  ],
+  parent: [
+    { href: "/dashboard", label: "لوحة الطالب", icon: LayoutDashboard },
+  ],
+  teacher: [
+    { href: "/teacher/classes", label: "إدارة الفصول", icon: School },
+  ],
+  admin: [
+    { href: "/admin", label: "لوحة الأدمن", icon: LayoutDashboard },
+  ],
+}
 
 export function Navbar() {
   const navigate = useNavigate()
+  const { user, authenticated, signOut } = useAuth()
   const [open, setOpen] = useState(false)
+  const role = user?.role
+
+  const roleItems = authenticated && role ? ROLE_ITEMS[role] : []
+  const showLogin = !authenticated
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur">
@@ -41,7 +61,7 @@ export function Navbar() {
         </Link>
 
         <div className="hidden lg:flex items-center gap-1">
-          {NAV_ITEMS.map((item) => {
+          {PUBLIC_ITEMS.map((item) => {
             const Icon = item.icon
             return (
               <NavLink
@@ -62,6 +82,54 @@ export function Navbar() {
               </NavLink>
             )
           })}
+          {roleItems.map((item) => {
+            const Icon = item.icon
+            return (
+              <NavLink
+                key={item.href}
+                to={item.href}
+                className={({ isActive }) =>
+                  cn(
+                    "flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition",
+                    isActive
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted hover:bg-surface/50 hover:text-text"
+                  )
+                }
+              >
+                <Icon className={cn("h-4 w-4", "rtl:rotate-180")} />
+                {item.label}
+              </NavLink>
+            )
+          })}
+          {showLogin && (
+            <NavLink
+              to="/login"
+              className={({ isActive }) =>
+                cn(
+                  "flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition",
+                  isActive
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted hover:bg-surface/50 hover:text-text"
+                )
+              }
+            >
+              <LogIn className={cn("h-4 w-4", "rtl:rotate-180")} />
+              تسجيل الدخول
+            </NavLink>
+          )}
+          {authenticated && (
+            <button
+              onClick={() => {
+                signOut()
+                navigate("/login", { replace: true })
+              }}
+              className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition text-muted hover:bg-surface/50 hover:text-text"
+              aria-label="تسجيل الخروج"
+            >
+              <LogOut className="h-4 w-4" /> خروج
+            </button>
+          )}
         </div>
 
         <div className="lg:hidden flex items-center gap-2">
@@ -90,7 +158,7 @@ export function Navbar() {
               </button>
             </div>
             <nav className="space-y-1">
-              {NAV_ITEMS.map((item) => {
+              {PUBLIC_ITEMS.map((item) => {
                 const Icon = item.icon
                 return (
                   <Link
@@ -107,6 +175,51 @@ export function Navbar() {
                   </Link>
                 )
               })}
+              {roleItems.map((item) => {
+                const Icon = item.icon
+                return (
+                  <Link
+                    key={item.href}
+                    to={item.href}
+                    onClick={() => setOpen(false)}
+                    className={cn(
+                      "flex items-center gap-3 w-full px-4 py-3 rounded-lg text-sm font-medium transition",
+                      "rtl:text-right"
+                    )}
+                  >
+                    <Icon className={cn("h-4 w-4 text-primary", "rtl:rotate-180")} />
+                    {item.label}
+                  </Link>
+                )
+              })}
+              {showLogin && (
+                <Link
+                  to="/login"
+                  onClick={() => setOpen(false)}
+                  className={cn(
+                    "flex items-center gap-3 w-full px-4 py-3 rounded-lg text-sm font-medium transition",
+                    "rtl:text-right"
+                  )}
+                >
+                  <LogIn className={cn("h-4 w-4 text-primary", "rtl:rotate-180")} />
+                  تسجيل الدخول
+                </Link>
+              )}
+              {authenticated && (
+                <button
+                  onClick={() => {
+                    signOut()
+                    navigate("/login", { replace: true })
+                    setOpen(false)
+                  }}
+                  className={cn(
+                    "flex items-center gap-3 w-full px-4 py-3 rounded-lg text-sm font-medium transition text-muted hover:bg-surface/50 hover:text-text",
+                    "rtl:text-right"
+                  )}
+                >
+                  <LogOut className="h-4 w-4" /> خروج
+                </button>
+              )}
             </nav>
           </div>
         </div>

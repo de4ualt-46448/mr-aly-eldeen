@@ -7,194 +7,93 @@
 ---
 
 **Project:** Mr. Aly Eldeen
-**Generated:** 2026-12-01 22:36:37
-**Category:** AI/Chatbot Platform
+**Category:** Learning Platform — Math education (grades 1–3 preparatory)
+**Platform:** Web (React + Vite + Tailwind)
+**Direction:** Dark theme, RTL Arabic (`dir="rtl"`, `lang="ar"`), blue brand palette
 
 ---
 
 ## Global Rules
 
-### Color Palette
+### Color Palette (blue)
 
-| Role | Hex | CSS Variable |
-|------|-----|--------------|
-| Primary | `#7C3AED` | `--color-primary` |
-| On Primary | `#FFFFFF` | `--color-on-primary` |
-| Secondary | `#A78BFA` | `--color-secondary` |
-| On Secondary | `#0F172A` | `--color-on-secondary` |
-| Accent/CTA | `#0891B2` | `--color-accent` |
-| On Accent/CTA | `#000000` | `--color-on-accent` |
-| Background | `#FAF5FF` | `--color-background` |
-| Foreground | `#1E1B4B` | `--color-foreground` |
-| Card | `#FFFFFF` | `--color-card` |
-| Card Foreground | `#1E1B4B` | `--color-card-foreground` |
-| Muted | `#ECEEF9` | `--color-muted` |
-| Muted Foreground | `#475569` | `--color-muted-foreground` |
-| Border | `#DDD6FE` | `--color-border` |
-| Destructive | `#DC2626` | `--color-destructive` |
-| On Destructive | `#FFFFFF` | `--color-on-destructive` |
-| Ring | `#7C3AED` | `--color-ring` |
+| Role | Hex | CSS Variable | Tailwind key |
+|------|-----|--------------|--------------|
+| Primary (brand) | `#3B82F6` | `--primary` | `primary` |
+| On Primary | `#111827` | `--primary-foreground` | `primary-foreground` |
+| Background | `#111923` | `--background` | `background` |
+| Surface (cards) | `#202C39` | `--surface` | `surface` |
+| Text (body) | `#E9EDF2` | `--text` / `--foreground` | `text` / `foreground` |
+| Muted (secondary text) | `#94A3B8` | `--muted-foreground` | `muted` / `muted-foreground` |
+| Border | `#2D3A4D` | `--border` / `--input` | `border` / `input` |
+| Destructive | `#DC2626` | `--destructive` | `destructive` |
+| On Destructive | `#E9EDF2` | `--destructive-foreground` | `destructive-foreground` |
+| Ring (focus) | `#3B82F6` | `--ring` | `ring` |
 
-**Color Notes:** AI purple + cyan interactions [Accent adjusted from #06B6D4]
+**Color Notes:** Blue brand palette; dark background/surface. Amber/gold is NOT a brand color — do not use `#C3A46B`/`amber-*` as brand accent (kept only for neutral status metadata where already present). No purple (#7C3AED) — that direction was rejected.
 
 ### Typography
 
-- **Heading Font:** Inter
-- **Body Font:** Inter
-- **Mood:** flat, clean, system, bold, geometric, cross-platform, icon, poster, minimal, functional, responsive
-- **Google Fonts:** [Inter + Inter](https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap)
+- **Heading font:** Geist Variable (via `@fontsource-variable/geist`)
+- **Body font:** Noto Sans Arabic + Segoe UI Arabic (fallback: system-ui sans)
+- **Mood:** dark, scholarly, educational, RTL-first, high legibility
+- **Line height:** 1.5 body; headings tight
+- **Body measure:** 65–75ch; headings max 6rem
 
-**CSS Import:**
-```css
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
-```
+### Spacing
 
-### Spacing Variables
+Standard shadcn/Tailwind scale (4px base): xs 4px, sm 8px, md 16px, lg 24px, xl 32px, 2xl 48px, 3xl 64px. Tight groups, generous separation; more space above a heading than below it.
 
-| Token | Value | Usage |
-|-------|-------|-------|
-| `--space-xs` | `4px` / `0.25rem` | Tight gaps |
-| `--space-sm` | `8px` / `0.5rem` | Icon gaps, inline spacing |
-| `--space-md` | `16px` / `1rem` | Standard padding |
-| `--space-lg` | `24px` / `1.5rem` | Section padding |
-| `--space-xl` | `32px` / `2rem` | Large gaps |
-| `--space-2xl` | `48px` / `3rem` | Section margins |
-| `--space-3xl` | `64px` / `4rem` | Hero padding |
+### Radius
 
-### Shadow Depths
+`--radius: 0.625rem` (10px) applied to cards, buttons, inputs.
 
-| Level | Value | Usage |
-|-------|-------|-------|
-| `--shadow-sm` | `0 1px 2px rgba(0,0,0,0.05)` | Subtle lift |
-| `--shadow-md` | `0 4px 6px rgba(0,0,0,0.1)` | Cards, buttons |
-| `--shadow-lg` | `0 10px 15px rgba(0,0,0,0.1)` | Modals, dropdowns |
-| `--shadow-xl` | `0 20px 25px rgba(0,0,0,0.15)` | Hero images, featured cards |
+### Focus states
+
+Every interactive element shows a visible `focus-visible` ring (`focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`). Never remove focus rings.
 
 ---
 
 ## Component Specs
 
-### Buttons
+### Buttons (shadcn `Button`)
+- Default: `bg-primary text-primary-foreground`, hover `bg-primary/80`, visible focus ring.
+- Outline/Ghost/Gestructive variants per shadcn `buttonVariants`. All variants keep focus-visible ring.
+- Touch target ≥ 44×44px.
 
-```css
-/* Primary Button */
-.btn-primary {
-  background: #0891B2;
-  color: #000000;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: all 200ms ease;
-  cursor: pointer;
-}
-
-.btn-primary:hover {
-  opacity: 0.9;
-  transform: translateY(-1px);
-}
-
-/* Secondary Button */
-.btn-secondary {
-  background: transparent;
-  color: #7C3AED;
-  border: 2px solid #7C3AED;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: all 200ms ease;
-  cursor: pointer;
-}
-```
+### Inputs (shadcn `Input`)
+- `border border-input bg-background`, focus `ring-2 ring-ring ring-offset-2`, visible labels via `Label`.
+- Error state uses `destructive` border/ring.
 
 ### Cards
-
-```css
-.card {
-  background: #FAF5FF;
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: var(--shadow-md);
-  transition: all 200ms ease;
-  cursor: pointer;
-}
-
-.card:hover {
-  box-shadow: var(--shadow-lg);
-  transform: translateY(-2px);
-}
-```
-
-### Inputs
-
-```css
-.input {
-  padding: 12px 16px;
-  border: 1px solid #E2E8F0;
-  border-radius: 8px;
-  font-size: 16px;
-  transition: border-color 200ms ease;
-}
-
-.input:focus {
-  border-color: #7C3AED;
-  outline: none;
-  box-shadow: 0 0 0 3px #7C3AED20;
-}
-```
-
-### Modals
-
-```css
-.modal-overlay {
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(4px);
-}
-
-.modal {
-  background: white;
-  border-radius: 16px;
-  padding: 32px;
-  box-shadow: var(--shadow-xl);
-  max-width: 500px;
-  width: 90%;
-}
-```
+- `border border-border bg-surface rounded-xl`, no nested cards, no one-sided borders.
 
 ---
 
 ## Style Guidelines
 
-**Style:** AI-Native UI
+**Style:** Scholarly dark learning platform, RTL Arabic.
 
-**Keywords:** Chatbot, conversational, voice, assistant, agentic, ambient, minimal chrome, streaming text, AI interactions
+**Keywords:** education, math, school, RTL, Arabic, dark mode, accessible.
 
-**Best For:** AI products, chatbots, voice assistants, copilots, AI-powered tools, conversational interfaces
+### Anti-Patterns (Do NOT Use)
 
-**Key Effects:** Typing indicators (3-dot pulse), streaming text animations, pulse animations, context cards, smooth reveals
+- ❌ **Emojis as icons** — use Lucide SVG icons only.
+- ❌ **Eyebrow/kicker labels above headings** — the heading carries its own weight.
+- ❌ **Gradient text** — emphasis from weight or size only.
+- ❌ **Same-size icon+heading+text cards as page structure** — cards are not the lazy container.
+- ❌ **Hero-metric template** (big number + small label + supporting stats + accent) unless the metric carries real info.
+- ❌ **Section numbers (01/02/03)** unless the sequence carries needed information.
+- ❌ **Low contrast < 4.5:1** body text; < 3:1 large text — including hover states.
+- ❌ **Missing focus states** — visible focus ring required.
+- ❌ **Hard-coded colors / raw hex in components** — use semantic theme tokens (`primary`, `text`, `muted`, `border`, `destructive`).
+- ❌ **Italic styling on Arabic text** — Arabic is not set in italics.
+- ❌ **Untranslated English in Arabic UI** — copy is the product's own language (Arabic).
 
-### Page Pattern
+### RTL notes
 
-**Pattern Name:** Product Demo + Features
-
-- **Conversion Strategy:** Use an interactive demo only when it explains value better than static media. Provide captions, transcript, visible play/pause controls, and a non-video fallback; do not autoplay under reduced motion. Pause media when offscreen or hidden and keep the final product state available as static content.
-- **CTA Placement:** Video center + CTA right/bottom
-- **Section Order:** Hero > Product video/mockup (center) > Feature breakdown per section > Comparison (optional) > CTA
-
----
-
-## Anti-Patterns (Do NOT Use)
-
-- ❌ Heavy chrome
-- ❌ Slow response feedback
-
-### Additional Forbidden Patterns
-
-- ❌ **Emojis as icons** — Use SVG icons (Heroicons, Lucide, Simple Icons)
-- ❌ **Missing cursor:pointer** — All clickable elements must have cursor:pointer
-- ❌ **Layout-shifting hovers** — Avoid scale transforms that shift layout
-- ❌ **Low contrast text** — Maintain 4.5:1 minimum contrast ratio
-- ❌ **Instant state changes** — Always use transitions (150-300ms)
-- ❌ **Invisible focus states** — Focus states must be visible for a11y
+- `html[dir="rtl"]`, `lang="ar"`. Mirror icons with `rtl:rotate-180` where the icon direction is meaningful.
+- Text is right-aligned (`text-right`) in RTL; nav and drawer mirror correctly.
 
 ---
 
@@ -202,13 +101,15 @@
 
 Before delivering any UI code, verify:
 
-- [ ] No emojis used as icons (use SVG instead)
-- [ ] All icons from consistent icon set (Heroicons/Lucide)
-- [ ] `cursor-pointer` on all clickable elements
-- [ ] Hover states with smooth transitions (150-300ms)
-- [ ] Light mode: text contrast 4.5:1 minimum
-- [ ] Focus states visible for keyboard navigation
+- [ ] No emojis used as icons (Lucide SVG only)
+- [ ] All icons from one consistent set (Lucide)
+- [ ] `cursor-pointer`/interactive styling on all clickable elements
+- [ ] Hover states with smooth transitions (150–300ms)
+- [ ] Text contrast ≥ 4.5:1 body, ≥ 3:1 large — including hover/focus states
+- [ ] Visible focus states for keyboard navigation (`focus-visible:ring-ring`)
 - [ ] `prefers-reduced-motion` respected
 - [ ] Responsive: 375px, 768px, 1024px, 1440px
-- [ ] No content hidden behind fixed navbars
+- [ ] No content hidden behind fixed navbar
 - [ ] No horizontal scroll on mobile
+- [ ] `dir="rtl" lang="ar"` on `<html>`; Arabic copy, no untranslated English
+- [ ] Build passes: `npm run build` (tsc && vite build)

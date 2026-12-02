@@ -1,10 +1,15 @@
 import React, { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
-import { Navbar } from "@/components/layout/Navbar"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Mail, Lock, User } from "lucide-react"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import {
   Card,
   CardContent,
@@ -15,12 +20,18 @@ import {
 } from "@/components/ui/card"
 import { useToast } from "@/components/ui/toast"
 import { supabase } from "@/lib/supabase"
+import { getHomePath } from "@/hooks/useAuth"
 
 export function SignupPage() {
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [confirm, setConfirm] = useState("")
+  const [studentName, setStudentName] = useState("")
+  const [studentPhone, setStudentPhone] = useState("")
+  const [parentPhone, setParentPhone] = useState("")
+  const [relationship, setRelationship] = useState("")
+  const [role, setRole] = useState<"student" | "parent">("student")
   const [loading, setLoading] = useState(false)
   const { toast } = useToast()
   const navigate = useNavigate()
@@ -35,16 +46,33 @@ export function SignupPage() {
       })
       return
     }
+    if (!studentName || !studentPhone || !parentPhone || !relationship || !role) {
+      toast({
+        title: "يرجى إكمال جميع الحقول",
+        description: "تأكد من إدخال اسم الطالب ورقمي الهاتف والعلاقة والدور.",
+        variant: "destructive",
+      })
+      return
+    }
     setLoading(true)
     try {
       const { error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { full_name: name } },
+        options: {
+          data: {
+            full_name: name,
+            student_name: studentName,
+            student_phone: studentPhone,
+            parent_phone: parentPhone,
+            relationship,
+            role,
+          },
+        },
       })
       if (error) throw error
       toast({ title: "تم إنشاء الحساب", description: "مرحباً بك في المنصة." })
-      navigate("/dashboard", { replace: true })
+      navigate(getHomePath(role), { replace: true })
     } catch {
       toast({
         title: "تعذر إنشاء الحساب",
@@ -59,8 +87,7 @@ export function SignupPage() {
 
   return (
     <div className="min-h-screen bg-background text-text">
-      <Navbar />
-      <div className="px-4 sm:px-6 lg:px-8 py-12">
+            <div className="px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-md mx-auto">
           <div className="mb-8 text-center">
             <Link
@@ -72,7 +99,7 @@ export function SignupPage() {
             </Link>
             <h2 className="text-2xl font-bold text-text mb-2">إنشاء حساب جديد</h2>
             <p className="text-muted">
-              انضم إلىplatform وسجل تقدمك في دروس الرياضيات.
+              انضم إلى المنصة وسجل تقدمك في دروس الرياضيات.
             </p>
           </div>
           <Card>
@@ -127,6 +154,67 @@ export function SignupPage() {
                     onChange={(e) => setConfirm(e.target.value)}
                     required
                   />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="student-name">اسم الطالب</Label>
+                  <Input
+                    id="student-name"
+                    type="text"
+                    placeholder="أحمد محمد علي"
+                    value={studentName}
+                    onChange={(e) => setStudentName(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="student-phone">رقم هاتف الطالب</Label>
+                  <Input
+                    id="student-phone"
+                    type="tel"
+                    placeholder="+20 100 000 0000"
+                    value={studentPhone}
+                    onChange={(e) => setStudentPhone(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="parent-phone">رقم هاتف ولي الأمر</Label>
+                  <Input
+                    id="parent-phone"
+                    type="tel"
+                    placeholder="+20 100 000 0000"
+                    value={parentPhone}
+                    onChange={(e) => setParentPhone(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="relationship">هذا الرقم لـ</Label>
+                  <Select
+                    value={relationship}
+                    onValueChange={(v) => setRelationship(v)}
+                  >
+                    <SelectTrigger id="relationship-trigger">
+                      <SelectValue placeholder="اختر علاقة الرقم" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="father">الأب</SelectItem>
+                      <SelectItem value="mother">الأم</SelectItem>
+                      <SelectItem value="other">شخص آخر</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="role">من هو هذا المستخدم؟</Label>
+                  <Select value={role} onValueChange={(v) => setRole(v as "student" | "parent")}>
+                    <SelectTrigger id="role-trigger">
+                      <SelectValue placeholder="اختر الدور" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="student">طالب</SelectItem>
+                      <SelectItem value="parent">ولي أمر</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
                 <Button type="submit" className="w-full py-3" disabled={loading}>
                   {loading ? "جاري الإنشاء..." : "إنشاء الحساب"}

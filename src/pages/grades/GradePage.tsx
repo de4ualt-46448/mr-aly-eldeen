@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom"
-import { Navbar } from "@/components/layout/Navbar"
 import { GRADES } from "@/data/lessons"
 import { BookOpen, GraduationCap, ShieldCheck } from "lucide-react"
 import { Button } from "@/components/ui/button"

@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom"
+import { Button } from "@/components/ui/button"
 import {
   LayoutDashboard,
   Users,
@@ -24,12 +25,9 @@ export function TeacherDashboardPage() {
           <h2 className="text-2xl font-bold text-text">لوحة المعلم</h2>
           <p className="text-muted">إدارة الفصول الدراسية ومتابعة تقدم الطلاب</p>
         </div>
-        <button
-          onClick={() => navigate('/teacher/classes')}
-          className="px-4 py-2 bg-primary text-primary-foreground hover:bg-primary/80 rounded-lg font-medium transition"
-        >
+        <Button onClick={() => navigate('/teacher/classes')}>
           إدارة الفصول
-        </button>
+        </Button>
       </div>
 
       {/* Stats cards */}
@@ -58,27 +56,30 @@ export function TeacherDashboardPage() {
       <div className="bg-surface border border-border rounded-xl p-6 mb-10">
         <h3 className="text-lg font-semibold text-text mb-4">إجراءات سريعة</h3>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <button
+          <Button
+            variant="outline"
             onClick={() => navigate('/teacher/classes/create')}
-            className="flex flex-col items-center gap-2 px-4 py-4 border border-border rounded-lg text-text hover:bg-surface/80 transition cursor-pointer"
+            className="flex flex-col items-center gap-2"
           >
-            <Zap className="text-amber-400 h-5 w-5" />
+            <Zap className="h-5 w-5 text-muted" />
             <span className="text-sm font-medium">إنشاء فصل جديد</span>
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={() => navigate('/teacher/classes')}
-            className="flex flex-col items-center gap-2 px-4 py-4 border border-border rounded-lg text-text hover:bg-surface/80 transition cursor-pointer"
+            className="flex flex-col items-center gap-2"
           >
-            <Users className="text-blue-400 h-5 w-5" />
+            <Users className="h-5 w-5 text-muted" />
             <span className="text-sm font-medium">عرض جميع الفصول</span>
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={() => navigate('/grades')}
-            className="flex flex-col items-center gap-2 px-4 py-4 border border-border rounded-lg text-text hover:bg-surface/80 transition cursor-pointer"
+            className="flex flex-col items-center gap-2"
           >
-            <BookOpen className="text-green-400 h-5 w-5" />
+            <BookOpen className="h-5 w-5 text-muted" />
             <span className="text-sm font-medium">استعراض الدروس</span>
-          </button>
+          </Button>
         </div>
       </div>
 
