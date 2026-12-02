@@ -146,7 +146,7 @@ export function Navbar() {
       {open && (
         <div className="lg:hidden fixed inset-0 z-50" onClick={() => setOpen(false)}>
           <div className="absolute inset-0 bg-background/95 backdrop-blur" />
-          <div className="absolute right-0 top-0 h-full w-full p-6 bg-surface border-l border-border shadow-xl transform transition-transform rtl:-translate-x-full lg:translate-x-0">
+          <div className="absolute right-0 top-0 h-full w-full overflow-y-auto sm:overflow-y-visible p-6 bg-surface border-l border-border shadow-xl transform transition-transform rtl:-translate-x-full lg:translate-x-0">
             <div className="flex justify-between items-center mb-8">
               <span className="text-lg font-bold text-text">القائمة</span>
               <button

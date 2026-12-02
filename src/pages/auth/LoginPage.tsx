@@ -26,15 +26,6 @@ export function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!supabase) {
-      toast({
-        title: "Supabase غير مضبوط",
-        description:
-          "أضف بيانات الاعتماد (VITE_SUPABASE_URL و VITE_SUPABASE_ANON_KEY) في ملف .env لتفعيل تسجيل الدخول، ثم أعِد تحميل الصفحة.",
-        variant: "destructive",
-      })
-      return
-    }
     setLoading(true)
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
@@ -58,15 +49,6 @@ export function LoginPage() {
   }
 
   const handleGoogle = async () => {
-    if (!supabase) {
-      toast({
-        title: "Supabase غير مضبوط",
-        description:
-          "أضف بيانات الاعتماد (VITE_SUPABASE_URL و VITE_SUPABASE_ANON_KEY) في ملف .env لتفعيل تسجيل الدخول عبر جوجل.",
-        variant: "destructive",
-      })
-      return
-    }
     setLoading(true)
     try {
       const { error } = await supabase.auth.signInWithOAuth({
@@ -83,6 +65,15 @@ export function LoginPage() {
     } finally {
       setLoading(false)
     }
+  }
+
+  const handleApple = () => {
+    toast({
+      title: "تسجيل الدخول عبر أبل",
+      description:
+        "هذا الخيار قيد التجهيز وسيتوفر قريباً. يمكنك استخدام البريد الإلكتروني أو جوجل في الوقت الحالي.",
+      variant: "destructive",
+    })
   }
 
   return (
@@ -147,7 +138,7 @@ export function LoginPage() {
                 <Button variant="outline" className="w-full" onClick={handleGoogle}>
                   Google
                 </Button>
-                <Button variant="outline" className="w-full" onClick={() => {}}>
+                <Button variant="outline" className="w-full" onClick={handleApple}>
                   Apple
                 </Button>
               </div>

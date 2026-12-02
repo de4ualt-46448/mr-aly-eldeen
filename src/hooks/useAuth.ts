@@ -12,12 +12,7 @@ export function useAuth() {
 
     const loadUser = async () => {
       try {
-        const client = supabase
-        if (!client) {
-          if (mounted) setUser(null)
-          return
-        }
-        const { data } = await client.auth.getUser()
+        const { data } = await supabase.auth.getUser()
         if (mounted) setUser(mapUser(data?.user ?? null))
       } catch {
         if (mounted) setUser(null)
@@ -28,19 +23,14 @@ export function useAuth() {
     loadUser()
 
     try {
-      const client = supabase
-      if (client) {
-        const { data } = client.auth.onAuthStateChange(
-          (_event, session) => {
-            if (!mounted) return
-            setUser(mapUser(session?.user ?? null))
-            setLoading(false)
-          }
-        )
-        subscription = data?.subscription
-      } else if (mounted) {
-        setLoading(false)
-      }
+      const { data } = supabase.auth.onAuthStateChange(
+        (_event, session) => {
+          if (!mounted) return
+          setUser(mapUser(session?.user ?? null))
+          setLoading(false)
+        }
+      )
+      subscription = data?.subscription
     } catch {
       if (mounted) setLoading(false)
     }
@@ -53,7 +43,7 @@ export function useAuth() {
 
   const signOut = useCallback(async () => {
     try {
-      await supabase?.auth.signOut()
+      await supabase.auth.signOut()
     } catch {
       // ignore sign-out errors
     }
