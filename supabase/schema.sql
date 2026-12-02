@@ -31,7 +31,7 @@ create policy "profiles: insert from auth" on profiles
   for insert with check (auth.uid() = id);
 
 -- ---------------------------------------------------------------------------
--- Classes
+-- Classes (table only first; policies reference enrollments, created next)
 -- ---------------------------------------------------------------------------
 create table classes (
   id uuid primary key default gen_random_uuid(),
@@ -42,30 +42,6 @@ create table classes (
 );
 
 alter table classes enable row level security;
-
-create policy "classes: teachers read own" on classes
-  for select using (
-    exists (select 1 from profiles where id = auth.uid() and role = 'teacher' and id = teacher_id)
-  );
-create policy "classes: students read enrolled" on classes
-  for select using (
-    exists (
-      select 1 from enrollments e
-      where e.class_id = classes.id and e.student_id = auth.uid()
-    )
-  );
-create policy "classes: admin read all" on classes
-  for select using (
-    exists (select 1 from profiles where id = auth.uid() and role = 'admin')
-  );
-create policy "classes: teachers create own" on classes
-  for insert with check (
-    exists (select 1 from profiles where id = auth.uid() and role = 'teacher' and id = teacher_id)
-  );
-create policy "classes: teachers update own" on classes
-  for update using (
-    exists (select 1 from profiles where id = auth.uid() and role = 'teacher' and id = teacher_id)
-  );
 
 -- ---------------------------------------------------------------------------
 -- Enrollments (student <-> class)
@@ -92,6 +68,33 @@ create policy "enrollments: teachers read own classes" on enrollments
 create policy "enrollments: admin read all" on enrollments
   for select using (
     exists (select 1 from profiles where id = auth.uid() and role = 'admin')
+  );
+
+-- ---------------------------------------------------------------------------
+-- Classes policies (now that enrollments exists)
+-- ---------------------------------------------------------------------------
+create policy "classes: teachers read own" on classes
+  for select using (
+    exists (select 1 from profiles where id = auth.uid() and role = 'teacher' and id = teacher_id)
+  );
+create policy "classes: students read enrolled" on classes
+  for select using (
+    exists (
+      select 1 from enrollments e
+      where e.class_id = classes.id and e.student_id = auth.uid()
+    )
+  );
+create policy "classes: admin read all" on classes
+  for select using (
+    exists (select 1 from profiles where id = auth.uid() and role = 'admin')
+  );
+create policy "classes: teachers create own" on classes
+  for insert with check (
+    exists (select 1 from profiles where id = auth.uid() and role = 'teacher' and id = teacher_id)
+  );
+create policy "classes: teachers update own" on classes
+  for update using (
+    exists (select 1 from profiles where id = auth.uid() and role = 'teacher' and id = teacher_id)
   );
 
 -- ---------------------------------------------------------------------------
