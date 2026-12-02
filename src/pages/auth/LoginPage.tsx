@@ -15,7 +15,7 @@ import { useToast } from "@/components/ui/toast"
 import { supabase } from "@/lib/supabase"
 import { getHomePath } from "@/hooks/useAuth"
 
-type Role = "student" | "teacher" | "admin"
+type Role = "student" | "parent" | "teacher" | "admin"
 
 export function LoginPage() {
   const [email, setEmail] = useState("")
@@ -42,7 +42,14 @@ export function LoginPage() {
         password,
       })
       if (error) throw error
-      const role = (data.user?.user_metadata?.role as Role) ?? "student"
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", data.user.id)
+        .maybeSingle()
+      const metadataRole = data.user.user_metadata?.role
+      const fallbackRole: Role = metadataRole === "parent" ? "parent" : "student"
+      const role = (profile?.role as Role | undefined) ?? fallbackRole
       toast({ title: "تم تسجيل الدخول", description: "مرحباً بك مرة أخرى." })
       navigate(getHomePath(role), { replace: true })
     } catch {
