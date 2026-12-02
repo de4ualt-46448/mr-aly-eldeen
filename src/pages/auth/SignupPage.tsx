@@ -54,6 +54,15 @@ export function SignupPage() {
       })
       return
     }
+    if (!supabase) {
+      toast({
+        title: "Supabase غير مضبوط",
+        description:
+          "أضف بيانات الاعتماد (VITE_SUPABASE_URL و VITE_SUPABASE_ANON_KEY) في ملف .env لتفعيل إنشاء الحسابات، ثم أعِد تحميل الصفحة.",
+        variant: "destructive",
+      })
+      return
+    }
     setLoading(true)
     try {
       const { error } = await supabase.auth.signUp({

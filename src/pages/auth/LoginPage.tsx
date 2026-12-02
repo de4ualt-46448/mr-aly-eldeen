@@ -26,6 +26,15 @@ export function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!supabase) {
+      toast({
+        title: "Supabase غير مضبوط",
+        description:
+          "أضف بيانات الاعتماد (VITE_SUPABASE_URL و VITE_SUPABASE_ANON_KEY) في ملف .env لتفعيل تسجيل الدخول، ثم أعِد تحميل الصفحة.",
+        variant: "destructive",
+      })
+      return
+    }
     setLoading(true)
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
@@ -49,6 +58,15 @@ export function LoginPage() {
   }
 
   const handleGoogle = async () => {
+    if (!supabase) {
+      toast({
+        title: "Supabase غير مضبوط",
+        description:
+          "أضف بيانات الاعتماد (VITE_SUPABASE_URL و VITE_SUPABASE_ANON_KEY) في ملف .env لتفعيل تسجيل الدخول عبر جوجل.",
+        variant: "destructive",
+      })
+      return
+    }
     setLoading(true)
     try {
       const { error } = await supabase.auth.signInWithOAuth({
