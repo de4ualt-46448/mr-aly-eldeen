@@ -56,7 +56,7 @@ export function SignupPage() {
     }
     setLoading(true)
     try {
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: {
@@ -71,6 +71,38 @@ export function SignupPage() {
         },
       })
       if (error) throw error
+
+      // Create a profile record in the profiles table after successful sign-up.
+      // The profiles table RLS insert policy allows auth.uid() = id with role = 'student'.
+      // The form exposes "student" | "parent" but the DB check constraint only allows
+      // 'student' | 'teacher' | 'admin', so map "parent" to "student" for the profile row.
+      if (data.user) {
+        try {
+          const profileRole = role === "parent" ? "student" : role
+          const { error: profileError } = await supabase.from("profiles").insert({
+            id: data.user.id,
+            email,
+            full_name: name,
+            role: profileRole,
+            student_phone: studentPhone,
+            parent_phone: parentPhone,
+            relationship,
+          })
+          if (profileError) throw profileError
+        } catch {
+          // Profile row creation failed but the auth account was created.
+          // Graceful fallback: do not crash, still log the user in.
+          toast({
+            title: "تم إنشاء الحساب",
+            description:
+              "مرحباً بك في المنصة. تعذر إنشاء ملف التعريف، يرجى مراجعة إعدادات الحساب لاحقاً.",
+            variant: "default",
+          })
+          navigate(getHomePath(role), { replace: true })
+          return
+        }
+      }
+
       toast({ title: "تم إنشاء الحساب", description: "مرحباً بك في المنصة." })
       navigate(getHomePath(role), { replace: true })
     } catch {

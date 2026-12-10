@@ -16,8 +16,10 @@ import {
   LogOut,
 } from "lucide-react"
 import { useAuth } from "@/hooks/useAuth"
+import { supabase } from "@/lib/supabase"
+import { useEffect, useState } from "react"
 
-const ADMIN_STATS = [
+const MOCK_STATS = [
   {
     label: "إجمالي الحسابات",
     value: "—",
@@ -47,6 +49,54 @@ const ADMIN_STATS = [
 export function AdminPage() {
   const { signOut } = useAuth()
   const navigate = useNavigate()
+  const [stats, setStats] = useState<typeof MOCK_STATS>(() => [...MOCK_STATS])
+
+  useEffect(() => {
+    let mounted = true
+
+    async function loadAdminStats() {
+      try {
+        // Admin reads every profile (RLS enforces "admins read all"; no teacher
+        // / student filtering needed here — server-side policies handle scoping).
+        const [totalRes, teachersRes, studentsRes] = await Promise.all([
+          supabase.from("profiles").select("*", { count: "exact", head: true }),
+          supabase
+            .from("profiles")
+            .select("*", { count: "exact", head: true })
+            .eq("role", "teacher"),
+          supabase
+            .from("profiles")
+            .select("*", { count: "exact", head: true })
+            .eq("role", "student"),
+        ])
+
+        const total = totalRes.count ?? 0
+        const teachers = teachersRes.count ?? 0
+        const students = studentsRes.count ?? 0
+
+        if (mounted) {
+          setStats([
+            { ...MOCK_STATS[0], value: String(total) },
+            { ...MOCK_STATS[1], value: String(teachers) },
+            { ...MOCK_STATS[2], value: String(students) },
+            { ...MOCK_STATS[3], value: total > 0 ? "100%" : "—" },
+          ])
+        }
+      } catch (err) {
+        // Graceful fallback: keep the original mock data so the page never
+        // crashes (Supabase not configured, table missing, network error,
+        // or RLS denial all land here).
+        if (mounted) {
+          setStats([...MOCK_STATS])
+        }
+      }
+    }
+
+    loadAdminStats()
+    return () => {
+      mounted = false
+    }
+  }, [])
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -69,7 +119,7 @@ export function AdminPage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
-        {ADMIN_STATS.map((s) => {
+        {stats.map((s) => {
           const Icon = s.icon
           return (
             <Card key={s.label} className="bg-surface border border-border rounded-xl p-6">

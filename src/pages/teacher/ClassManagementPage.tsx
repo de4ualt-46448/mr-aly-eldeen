@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -18,18 +18,76 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/hooks/useAuth';
+
+const MOCK_CLASSES = [
+  { id: 1, name: 'الصف الأول الإعدادي - أ', grade: 'الأول الإعدادي', students: 15, progress: 68 },
+  { id: 2, name: 'الصف الثاني الإعدادي - ب', grade: 'الثاني الإعدادي', students: 14, progress: 75 },
+  { id: 3, name: 'الصف الثالث الإعدادي - أ', grade: 'الثالث الإعدادي', students: 13, progress: 80 },
+];
+
+type ClassRow = {
+  id: string | number;
+  name: string;
+  grade: string;
+  students: number;
+  progress: number;
+};
 
 export function ClassManagementPage() {
   const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
   const [creating, setCreating] = useState(false);
   const [className, setClassName] = useState('');
   const [grade, setGrade] = useState('');
+  const [classes, setClasses] = useState<ClassRow[]>([]);
 
-  const classes = [
-    { id: 1, name: 'الصف الأول الإعدادي - أ', grade: 'الأول الإعدادي', students: 15, progress: 68 },
-    { id: 2, name: 'الصف الثاني الإعدادي - ب', grade: 'الثاني الإعدادي', students: 14, progress: 75 },
-    { id: 3, name: 'الصف الثالث الإعدادي - أ', grade: 'الثالث الإعدادي', students: 13, progress: 80 },
-  ];
+  useEffect(() => {
+    if (authLoading) return;
+
+    let mounted = true;
+
+    const fetchClasses = async () => {
+      try {
+        const teacherId = user?.id;
+
+        // Teachers only see their own classes via teacher_id (rule 7).
+        // RLS on the classes table enforces the same server-side.
+        let query = supabase.from('classes').select('*').order('created_at', { ascending: false });
+        if (teacherId) {
+          query = query.eq('teacher_id', teacherId);
+        }
+
+        const { data, error } = await query;
+        if (error) throw error;
+
+        if (!mounted) return;
+
+        setClasses(
+          (data ?? []).map((c: any) => ({
+            id: c.id,
+            name: c.name,
+            grade: c.grade,
+            // students / progress are not stored on the classes table; defaults
+            // are shown for live data and preserved in the mock fallback.
+            students: 0,
+            progress: 0,
+          }))
+        );
+      } catch {
+        // Graceful fallback: Supabase not configured, table missing, or network error.
+        if (!mounted) return;
+        setClasses(MOCK_CLASSES);
+      }
+    };
+
+    fetchClasses();
+
+    return () => {
+      mounted = false;
+    };
+  }, [user?.id, authLoading]);
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();

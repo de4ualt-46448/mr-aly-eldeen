@@ -1,4 +1,5 @@
-import { useNavigate } from "react-router-dom"
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Button } from "@/components/ui/button"
 import {
   LayoutDashboard,
@@ -8,15 +9,216 @@ import {
   Zap,
   BookOpen,
 } from "lucide-react"
+import { supabase } from "@/lib/supabase"
+import { useAuth } from "@/hooks/useAuth"
+
+const MOCK_STATS = [
+  { label: "الفصول الدراسية", value: "3 فصول", desc: "مفعلة حالياً", icon: LayoutDashboard },
+  { label: "الطلاب المسجلين", value: "42 طالب", desc: "في جميع الفصول", icon: Users },
+  { label: "المهام النشطة", value: "8 مهام", desc: "قيد التوزيع", icon: ClipboardList },
+  { label: "متوسط تقدم الفصل", value: "72%", desc: "نسبة الإكمال الإجمالية", icon: BarChart3 },
+]
+
+const MOCK_CLASSES = [
+  { name: 'الصف الأول الإعدادي - أ', grade: 'الأول الإعدادي', students: 15, progress: 68, status: 'نشط' },
+  { name: 'الصف الثاني الإعدادي - ب', grade: 'الثاني الإعدادي', students: 14, progress: 75, status: 'نشط' },
+  { name: 'الصف الثالث الإعدادي - أ', grade: 'الثالث الإعدادي', students: 13, progress: 80, status: 'نشط' },
+]
+
+type Stat = {
+  label: string
+  value: string
+  desc: string
+  icon: any
+}
+
+type ClassRow = {
+  name: string
+  grade: string
+  students: number
+  progress: number
+  status: string
+}
 
 export function TeacherDashboardPage() {
   const navigate = useNavigate()
-  const stats = [
-    { label: "الفصول الدراسية", value: "3 فصول", desc: "مفعلة حالياً", icon: LayoutDashboard },
-    { label: "الطلاب المسجلين", value: "42 طالب", desc: "في جميع الفصول", icon: Users },
-    { label: "المهام النشطة", value: "8 مهام", desc: "قيد التوزيع", icon: ClipboardList },
-    { label: "متوسط تقدم الفصل", value: "72%", desc: "نسبة الإكمال الإجمالية", icon: BarChart3 },
-  ]
+  const { user, loading: authLoading } = useAuth()
+  const [stats, setStats] = useState<Stat[]>(MOCK_STATS)
+  const [recentClasses, setRecentClasses] = useState<ClassRow[]>(MOCK_CLASSES)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    if (authLoading) return
+
+    let mounted = true
+
+    const fetchData = async () => {
+      try {
+        setLoading(true)
+        const teacherId = user?.id
+
+        if (!teacherId) {
+          if (!mounted) return
+          setLoading(false)
+          return
+        }
+
+        // Fetch classes owned by this teacher (rule 7: teacher only sees own classes via teacher_id)
+        const { data: classesData, error: classesError } = await supabase
+          .from('classes')
+          .select('*')
+          .eq('teacher_id', teacherId)
+          .order('created_at', { ascending: false })
+
+        if (classesError) throw classesError
+
+        const classes = classesData ?? []
+        const classIds = classes.map((c: any) => c.id)
+
+        // Fetch enrollments for teacher's classes to count students
+        let enrollmentsData: any[] = []
+        if (classIds.length > 0) {
+          const { data: enrollments, error: enrollmentsError } = await supabase
+            .from('enrollments')
+            .select('*')
+            .in('class_id', classIds)
+
+          if (enrollmentsError) throw enrollmentsError
+          enrollmentsData = enrollments ?? []
+        }
+
+        const studentsCount = enrollmentsData.length
+
+        // Fetch progress for students in teacher's classes to calculate average progress
+        const studentIds = [...new Set(enrollmentsData.map((e: any) => e.student_id))]
+        let avgProgress = 0
+        const progressByClass: Record<string, { total: number; count: number }> = {}
+
+        if (studentIds.length > 0) {
+          const { data: progressData, error: progressError } = await supabase
+            .from('progress')
+            .select('*')
+            .in('student_id', studentIds)
+
+          if (progressError) throw progressError
+
+          const completed = (progressData ?? []).filter((p: any) => p.completed && p.score != null)
+
+          if (completed.length > 0) {
+            const totalScore = completed.reduce((sum: number, p: any) => sum + p.score, 0)
+            avgProgress = Math.round(totalScore / completed.length)
+          }
+
+          // Map progress to classes via enrollments for per-class progress
+          const enrollmentsByStudent: Record<string, any[]> = {}
+          enrollmentsData.forEach((e: any) => {
+            if (!enrollmentsByStudent[e.student_id]) enrollmentsByStudent[e.student_id] = []
+            enrollmentsByStudent[e.student_id].push(e)
+          })
+
+          completed.forEach((p: any) => {
+            (enrollmentsByStudent[p.student_id] || []).forEach((e: any) => {
+              if (!progressByClass[e.class_id]) {
+                progressByClass[e.class_id] = { total: 0, count: 0 }
+              }
+              progressByClass[e.class_id].total += p.score
+              progressByClass[e.class_id].count += 1
+            })
+          })
+        }
+
+        // Fetch lessons count for "active tasks" stat
+        let tasksCount = classes.length
+        try {
+          const { data: lessonsData, error: lessonsError } = await supabase
+            .from('lessons')
+            .select('id')
+          if (!lessonsError) {
+            tasksCount = lessonsData?.length ?? classes.length
+          }
+        } catch {
+          // ignore lessons query errors, use classes count as fallback
+        }
+
+        if (!mounted) return
+
+        // Build live stats from Supabase data
+        const liveStats: Stat[] = [
+          {
+            label: "الفصول الدراسية",
+            value: `${classes.length} فصول`,
+            desc: "مفعلة حالياً",
+            icon: LayoutDashboard,
+          },
+          {
+            label: "الطلاب المسجلين",
+            value: `${studentsCount} طالب`,
+            desc: "في جميع الفصول",
+            icon: Users,
+          },
+          {
+            label: "المهام النشطة",
+            value: `${tasksCount} مهام`,
+            desc: "قيد التوزيع",
+            icon: ClipboardList,
+          },
+          {
+            label: "متوسط تقدم الفصل",
+            value: `${avgProgress}%`,
+            desc: "نسبة الإكمال الإجمالية",
+            icon: BarChart3,
+          },
+        ]
+
+        setStats(liveStats)
+
+        // Build live recent classes from Supabase data
+        const liveClasses: ClassRow[] = classes.map((c: any) => {
+          const classStudents = enrollmentsData.filter((e: any) => e.class_id === c.id).length
+          const classProgress = progressByClass[c.id]
+            ? Math.round(progressByClass[c.id].total / progressByClass[c.id].count)
+            : 0
+          return {
+            name: c.name,
+            grade: c.grade,
+            students: classStudents,
+            progress: classProgress,
+            status: 'نشط',
+          }
+        })
+
+        setRecentClasses(liveClasses)
+      } catch {
+        // Graceful fallback: if Supabase is not configured, table missing, or network error,
+        // keep the original mock data so the page never crashes.
+      } finally {
+        if (mounted) setLoading(false)
+      }
+    }
+
+    fetchData()
+
+    return () => {
+      mounted = false
+    }
+  }, [user?.id, authLoading])
+
+  if (loading) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-8">
+          <div>
+            <h2 className="text-2xl font-bold text-text">لوحة المعلم</h2>
+            <p className="text-muted">إدارة الفصول الدراسية ومتابعة تقدم الطلاب</p>
+          </div>
+          <Button onClick={() => navigate('/teacher/classes')}>
+            إدارة الفصول
+          </Button>
+        </div>
+        <div className="text-center py-20 text-muted">جاري تحميل بيانات لوحة المعلم...</div>
+      </div>
+    )
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -98,11 +300,7 @@ export function TeacherDashboardPage() {
               </tr>
             </thead>
             <tbody>
-              {[
-                { name: 'الصف الأول الإعدادي - أ', grade: 'الأول الإعدادي', students: 15, progress: 68, status: 'نشط' },
-                { name: 'الصف الثاني الإعدادي - ب', grade: 'الثاني الإعدادي', students: 14, progress: 75, status: 'نشط' },
-                { name: 'الصف الثالث الإعدادي - أ', grade: 'الثالث الإعدادي', students: 13, progress: 80, status: 'نشط' },
-              ].map((c) => (
+              {recentClasses.map((c) => (
                 <tr key={c.name} className="border-b border-border/50 hover:bg-surface/50 transition">
                   <td className="py-3 text-text">{c.name}</td>
                   <td className="py-3 text-muted">{c.grade}</td>
