@@ -38,7 +38,7 @@ begin
     for update using (auth.uid() = id)
     with check (
       auth.uid() = id and (
-        new.role = old.role or
+        role = 'student' or
         exists (select 1 from profiles where id = auth.uid() and role = 'admin')
       )
     );
@@ -107,7 +107,9 @@ begin
     for update using (
       exists (select 1 from profiles where id = auth.uid() and role = 'teacher' and id = teacher_id)
     )
-    with check (new.teacher_id = old.teacher_id);
+    with check (
+      exists (select 1 from profiles where id = auth.uid() and role = 'teacher' and id = teacher_id)
+    );
 end $$;
 
 -- ---------------------------------------------------------------------------
