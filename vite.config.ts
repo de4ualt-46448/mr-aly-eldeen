@@ -9,7 +9,7 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
-  base: '/mr-aly-eldeen/',
+  base: '/',
   server: {
     port: 5173,
     open: true,
