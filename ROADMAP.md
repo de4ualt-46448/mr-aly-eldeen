@@ -158,13 +158,14 @@ src/
 | 4 — Teacher / Class Mgmt | Complete | Build passes + dev server served |
 | 5 — Certificates & Achievements | Complete | Build passes + dev server served |
 | Cross-stage integration | Complete | Single router, all routes load |
+| Backend — Supabase schema, RLS policies, lesson seed, issue-certificate edge function | Implemented locally | Pending application (run supabase/schema.sql in Supabase SQL Editor) |
 
 ## Upcoming / Next Steps
 
 ### Immediate (housekeeping)
 - [ ] Initialize git repository and commit Stage 1–5 work
 - [ ] Create `.env` from `.env.example` with real Supabase credentials
-- [ ] Enable Row Level Security (RLS) on all Supabase tables; write explicit policies for students, teachers, and admins
+- [✓] Enable Row Level Security (RLS) on all Supabase tables; write explicit policies for students, teachers, and admins — defined in supabase/schema.sql, pending application to the project
 - [ ] Populate empty reserved folders (`styles`, `hooks`, `store`, `types`, `assets`) as features are added
 
 ### Short term
