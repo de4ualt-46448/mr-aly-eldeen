@@ -126,12 +126,14 @@ export function ToastProvider({
   }, [])
 
   return (
-    <div className={cn("fixed top-0 right-0 z-[100] p-4 flex flex-col gap-4 pointer-events-none", className)}>
+    <>
       {children}
-      {state.toasts.map((t) => (
-        <ToastView key={t.id} toast={t} />
-      ))}
-    </div>
+      <div className={cn("fixed top-0 right-0 z-[100] p-4 flex flex-col gap-4 pointer-events-none", className)}>
+        {state.toasts.map((t) => (
+          <ToastView key={t.id} toast={t} />
+        ))}
+      </div>
+    </>
   )
 }
 
