@@ -170,6 +170,8 @@ create table if not exists lessons (
   created_at timestamptz default now()
 );
 
+alter table lessons add column if not exists mcq jsonb;
+
 alter table lessons enable row level security;
 
 do $$
@@ -217,8 +219,12 @@ begin
     );
 
   drop policy if exists "progress: students upsert own" on progress;
-  create policy "progress: students upsert own" on progress
-    for insert, update using (auth.uid() = student_id)
+  create policy "progress: students insert own" on progress
+    for insert with check (auth.uid() = student_id);
+
+  drop policy if exists "progress: students update own" on progress;
+  create policy "progress: students update own" on progress
+    for update using (auth.uid() = student_id)
     with check (auth.uid() = student_id);
 end $$;
 

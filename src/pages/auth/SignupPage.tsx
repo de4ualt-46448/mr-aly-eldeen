@@ -21,8 +21,10 @@ import {
 import { useToast } from "@/components/ui/toast"
 import { supabase } from "@/lib/supabase"
 import { getHomePath } from "@/hooks/useAuth"
+import type { Lang } from "@/lib/i18n"
+import { t } from "@/lib/i18n"
 
-export function SignupPage() {
+export function SignupPage({ lang }: { lang: Lang }) {
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -35,21 +37,22 @@ export function SignupPage() {
   const [loading, setLoading] = useState(false)
   const { toast } = useToast()
   const navigate = useNavigate()
+  const label = (key: string) => t(key as any, lang)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (password !== confirm) {
       toast({
-        title: "كلمات المرور غير متطابقة",
-        description: "تأكد من تأكيد كلمة المرور بشكل صحيح",
+        title: label("signup.mismatch_passwords"),
+        description: lang === "ar" ? "تأكد من تأكيد كلمة المرور بشكل صحيح" : "Please confirm your password correctly",
         variant: "destructive",
       })
       return
     }
     if (!studentName || !studentPhone || !parentPhone || !relationship || !role) {
       toast({
-        title: "يرجى إكمال جميع الحقول",
-        description: "تأكد من إدخال اسم الطالب ورقمي الهاتف والعلاقة والدور.",
+        title: label("signup.complete_fields"),
+        description: lang === "ar" ? "تأكد من إدخال اسم الطالب ورقمي الهاتف والعلاقة والدور." : "Please fill in the student name, phone numbers, relationship, and role.",
         variant: "destructive",
       })
       return
@@ -72,10 +75,6 @@ export function SignupPage() {
       })
       if (error) throw error
 
-      // Create a profile record in the profiles table after successful sign-up.
-      // The profiles table RLS insert policy allows auth.uid() = id with role = 'student'.
-      // The form exposes "student" | "parent" but the DB check constraint only allows
-      // 'student' | 'teacher' | 'admin', so map "parent" to "student" for the profile row.
       if (data.user) {
         try {
           const profileRole = role === "parent" ? "student" : role
@@ -90,12 +89,9 @@ export function SignupPage() {
           })
           if (profileError) throw profileError
         } catch {
-          // Profile row creation failed but the auth account was created.
-          // Graceful fallback: do not crash, still log the user in.
           toast({
-            title: "تم إنشاء الحساب",
-            description:
-              "مرحباً بك في المنصة. تعذر إنشاء ملف التعريف، يرجى مراجعة إعدادات الحساب لاحقاً.",
+            title: label("signup.account_created"),
+            description: label("signup.profile_failed"),
             variant: "default",
           })
           navigate(getHomePath(role), { replace: true })
@@ -103,13 +99,12 @@ export function SignupPage() {
         }
       }
 
-      toast({ title: "تم إنشاء الحساب", description: "مرحباً بك في المنصة." })
+      toast({ title: label("signup.account_created"), description: label("signup.welcome") })
       navigate(getHomePath(role), { replace: true })
     } catch {
       toast({
-        title: "تعذر إنشاء الحساب",
-        description:
-          "تأكد من البيانات. لتفعيل الربط الحقيقي، أضف بيانات Supabase في ملف .env",
+        title: label("signup.signup_failed"),
+        description: label("signup.check_data") + " " + label("login.configure_supabase"),
         variant: "destructive",
       })
     } finally {
@@ -119,7 +114,7 @@ export function SignupPage() {
 
   return (
     <div className="min-h-screen bg-background text-text">
-            <div className="px-4 sm:px-6 lg:px-8 py-12">
+      <div className="px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-md mx-auto">
           <div className="mb-8 text-center">
             <Link
@@ -129,33 +124,29 @@ export function SignupPage() {
               <span className="text-primary font-bold">م</span>
               <span>السيد Aly Eldeen</span>
             </Link>
-            <h2 className="text-2xl font-bold text-text mb-2">إنشاء حساب جديد</h2>
-            <p className="text-muted">
-              انضم إلى المنصة وسجل تقدمك في دروس الرياضيات.
-            </p>
+            <h2 className="text-2xl font-bold text-text mb-2">{label("signup.title")}</h2>
+            <p className="text-muted">{label("signup.subtitle")}</p>
           </div>
           <Card>
             <CardHeader className="pb-4">
-              <CardTitle>إنشاء حساب</CardTitle>
-              <CardDescription>
-                ابدأ رحلتك التعليمية بخطوة واحدة
-              </CardDescription>
+              <CardTitle>{label("signup.create_account")}</CardTitle>
+              <CardDescription>{label("signup.start_journey")}</CardDescription>
             </CardHeader>
             <CardContent className="pt-0">
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="name">الاسم الكامل</Label>
+                  <Label htmlFor="name">{label("signup.full_name")}</Label>
                   <Input
                     id="name"
                     type="text"
-                    placeholder="أحمد محمد علي"
+                    placeholder={lang === "ar" ? "أحمد محمد علي" : "Ahmed Mohamed Ali"}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     required
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="email">البريد الإلكتروني</Label>
+                  <Label htmlFor="email">{label("signup.email")}</Label>
                   <Input
                     id="email"
                     type="email"
@@ -166,7 +157,7 @@ export function SignupPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="password">كلمة المرور</Label>
+                  <Label htmlFor="password">{label("signup.password")}</Label>
                   <Input
                     id="password"
                     type="password"
@@ -177,7 +168,7 @@ export function SignupPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="confirm">تأكيد كلمة المرور</Label>
+                  <Label htmlFor="confirm">{label("signup.confirm_password")}</Label>
                   <Input
                     id="confirm"
                     type="password"
@@ -188,18 +179,18 @@ export function SignupPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="student-name">اسم الطالب</Label>
+                  <Label htmlFor="student-name">{label("signup.student_name")}</Label>
                   <Input
                     id="student-name"
                     type="text"
-                    placeholder="أحمد محمد علي"
+                    placeholder={lang === "ar" ? "أحمد محمد علي" : "Ahmed Mohamed Ali"}
                     value={studentName}
                     onChange={(e) => setStudentName(e.target.value)}
                     required
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="student-phone">رقم هاتف الطالب</Label>
+                  <Label htmlFor="student-phone">{label("signup.student_phone")}</Label>
                   <Input
                     id="student-phone"
                     type="tel"
@@ -210,7 +201,7 @@ export function SignupPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="parent-phone">رقم هاتف ولي الأمر</Label>
+                  <Label htmlFor="parent-phone">{label("signup.parent_phone")}</Label>
                   <Input
                     id="parent-phone"
                     type="tel"
@@ -221,43 +212,40 @@ export function SignupPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="relationship">هذا الرقم لـ</Label>
-                  <Select
-                    value={relationship}
-                    onValueChange={(v) => setRelationship(v)}
-                  >
+                  <Label htmlFor="relationship">{label("signup.relationship")}</Label>
+                  <Select value={relationship} onValueChange={(v) => setRelationship(v ?? "")}>
                     <SelectTrigger id="relationship-trigger">
-                      <SelectValue placeholder="اختر علاقة الرقم" />
+                      <SelectValue placeholder={lang === "ar" ? "اختر علاقة الرقم" : "Select relationship"} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="father">الأب</SelectItem>
-                      <SelectItem value="mother">الأم</SelectItem>
-                      <SelectItem value="other">شخص آخر</SelectItem>
+                      <SelectItem value="father">{label("signup.father")}</SelectItem>
+                      <SelectItem value="mother">{label("signup.mother")}</SelectItem>
+                      <SelectItem value="other">{label("signup.other")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="role">من هو هذا المستخدم؟</Label>
+                  <Label htmlFor="role">{label("signup.role")}</Label>
                   <Select value={role} onValueChange={(v) => setRole(v as "student" | "parent")}>
                     <SelectTrigger id="role-trigger">
-                      <SelectValue placeholder="اختر الدور" />
+                      <SelectValue placeholder={lang === "ar" ? "اختر الدور" : "Select role"} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="student">طالب</SelectItem>
-                      <SelectItem value="parent">ولي أمر</SelectItem>
+                      <SelectItem value="student">{label("signup.student")}</SelectItem>
+                      <SelectItem value="parent">{label("signup.parent")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <Button type="submit" className="w-full py-3" disabled={loading}>
-                  {loading ? "جاري الإنشاء..." : "إنشاء الحساب"}
+                  {loading ? label("signup.creating") : label("signup.create_account_btn")}
                 </Button>
               </form>
             </CardContent>
             <CardFooter className="pt-6">
               <p className="text-center text-sm text-muted">
-                لديك حساب بالفعل؟{" "}
+                {label("signup.have_account")}{" "}
                 <Link to="/login" className="text-primary hover:underline">
-                  تسجيل الدخول
+                  {label("signup.sign_in")}
                 </Link>
               </p>
             </CardFooter>

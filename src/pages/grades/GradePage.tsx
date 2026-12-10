@@ -12,6 +12,8 @@ import {
 import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/hooks/useAuth"
 import { useEffect, useState } from "react"
+import type { Lang } from "@/lib/i18n"
+import { t } from "@/lib/i18n"
 
 type Grade = {
   id: string
@@ -20,21 +22,11 @@ type Grade = {
   lessonCount: number
 }
 
-// ---------------------------------------------------------------------------
-// Mock data fallback (mirrors src/data/lessons.ts)
-// Used when Supabase is unavailable (not configured, network error,
-// table missing, etc.) so the page never crashes.
-// ---------------------------------------------------------------------------
-const MOCK_GRADES: Grade[] = [
-  { id: "1", name: "الصف الأول الإعدادي", subject: "الرياضيات", lessonCount: 3 },
-  { id: "2", name: "الصف الثاني الإعدادي", subject: "الرياضيات", lessonCount: 3 },
-  { id: "3", name: "الصف الثالث الإعدادي", subject: "الرياضيات", lessonCount: 3 },
-]
-
-export function GradePage() {
+export function GradePage({ lang }: { lang: Lang }) {
   const { user } = useAuth()
   const [grades, setGrades] = useState<Grade[]>([])
   const [loading, setLoading] = useState(true)
+  const label = (key: string) => t(key as any, lang)
 
   useEffect(() => {
     let mounted = true
@@ -42,11 +34,8 @@ export function GradePage() {
     const loadGrades = async () => {
       try {
         const role = user?.role
-        // Teachers only see their own classes (defense-in-depth; RLS also
-        // enforces this server-side on the classes table via teacher_id).
         const teacherId = role === "teacher" ? user?.id : undefined
 
-        // Source of truth for grade levels + lesson counts: the lessons table.
         const { data: lessonsData, error: lessonsError } = await supabase
           .from("lessons")
           .select("grade_id")
@@ -63,7 +52,6 @@ export function GradePage() {
 
         const gradeIds = Object.keys(lessonCountByGrade)
 
-        // Fetch classes for display names + role-based filtering.
         let classQuery = supabase.from("classes").select("name, grade")
         if (teacherId) {
           classQuery = classQuery.eq("teacher_id", teacherId)
@@ -81,7 +69,6 @@ export function GradePage() {
           }
         })
 
-        // Teachers only see grades they teach; everyone else sees all grades.
         const accessibleGrades = teacherId
           ? [...new Set((classesData ?? []).map((c: any) => c.grade))]
           : gradeIds
@@ -90,21 +77,18 @@ export function GradePage() {
           .filter((g) => (lessonCountByGrade[g] ?? 0) > 0)
           .map((g) => ({
             id: g,
-            name: nameByGrade[g] || `الصف ${g}`,
-            subject: "الرياضيات",
+            name: nameByGrade[g] || `Grade ${g}`,
+            subject: "Mathematics",
             lessonCount: lessonCountByGrade[g] ?? 0,
           }))
 
         if (mounted) {
-          setGrades(supabaseGrades.length > 0 ? supabaseGrades : MOCK_GRADES)
+          setGrades(supabaseGrades.length > 0 ? supabaseGrades : [])
           setLoading(false)
         }
       } catch {
-        // Graceful fallback: Supabase not configured, table missing,
-        // network error, or RLS denial — keep the original mock data so
-        // the page never crashes.
         if (mounted) {
-          setGrades(MOCK_GRADES)
+          setGrades([])
           setLoading(false)
         }
       }
@@ -114,14 +98,33 @@ export function GradePage() {
     return () => {
       mounted = false
     }
-  }, [user])
+  }, [user, lang])
 
   if (loading) {
     return (
       <div className="px-4 sm:px-6 lg:px-8 py-10">
         <div className="max-w-xl mx-auto">
-          <h1 className="text-2xl font-bold text-text mb-2">جاري التحميل...</h1>
-          <p className="text-muted">جاري تحميل الصفوف، يرجى الانتظار.</p>
+          <h1 className="text-2xl font-bold text-text mb-2">{label("common.loading")}</h1>
+          <p className="text-muted">
+            {lang === "ar" ? "جاري تحميل الصفوف، يرجى الانتظار." : "Loading grades, please wait."}
+          </p>
+        </div>
+      </div>
+    )
+  }
+
+  if (grades.length === 0) {
+    return (
+      <div className="px-4 sm:px-6 lg:px-8 py-10">
+        <div className="max-w-xl mx-auto">
+          <h1 className="text-2xl font-bold text-text mb-2">
+            {lang === "ar" ? "لا صفوف متاحة" : "No grades available"}
+          </h1>
+          <p className="text-muted">
+            {lang === "ar"
+              ? "لم يتم العثور على صفوف دراسية. يرجى التواصل مع المسؤول."
+              : "No grades found. Please contact the administrator."}
+          </p>
         </div>
       </div>
     )
@@ -131,10 +134,8 @@ export function GradePage() {
     <div className="px-4 sm:px-6 lg:px-8 py-10">
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-10">
         <div>
-          <h1 className="text-2xl font-bold text-text mb-1">اختر صفك الدراسي</h1>
-          <p className="text-muted">
-            اختر الصف الذي تدرس فيه لبدء استعراض الدروس والاختبارات.
-          </p>
+          <h1 className="text-2xl font-bold text-text mb-1">{label("grades.title")}</h1>
+          <p className="text-muted">{label("grades.subtitle")}</p>
         </div>
       </div>
 
@@ -146,6 +147,9 @@ export function GradePage() {
             <Card
               key={grade.id}
               className="cursor-pointer hover:border-primary transition group"
+              onClick={() => {
+                // noop; link handles navigation
+              }}
             >
               <CardHeader className="pb-3">
                 <div className="flex items-center gap-2 mb-2">
@@ -153,17 +157,15 @@ export function GradePage() {
                   <CardTitle className="text-xl">{grade.name}</CardTitle>
                 </div>
                 <CardDescription className="text-sm">
-                  {grade.subject} • {grade.lessonCount} درس
+                  {grade.subject} • {grade.lessonCount} {label("stats.lessons")}
                 </CardDescription>
               </CardHeader>
               <CardContent className="pt-0">
-                <p className="text-muted text-sm">
-                  الفصل الدراسي: الأول
-                </p>
+                <p className="text-muted text-sm">{label("grades.term")}</p>
               </CardContent>
               <CardFooter className="pt-4">
                 <Button asChild className="w-full">
-                  <Link to={`/lesson/${grade.id}`}>ابدأ التعلم</Link>
+                  <Link to={`/lesson/${grade.id}`}>{label("grades.start_learning")}</Link>
                 </Button>
               </CardFooter>
             </Card>

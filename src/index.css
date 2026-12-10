@@ -72,4 +72,30 @@
   .text-balance {
     text-wrap: balance;
   }
+
+  /* Mobile-friendly touch targets and safe scrolling */
+  @media (max-width: 640px) {
+    button,
+    a,
+    [role="button"] {
+      min-height: 44px;
+      min-width: 44px;
+    }
+
+    .section-padding {
+      @apply px-4 py-6;
+    }
+
+    .page-container {
+      @apply max-w-full px-4;
+    }
+  }
+
+  /* Prevent horizontal overflow on small screens */
+  @media (max-width: 768px) {
+    html,
+    body {
+      overflow-x: hidden;
+    }
+  }
 }
