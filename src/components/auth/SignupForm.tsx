@@ -37,6 +37,7 @@ export function SignupForm({ lang }: SignupFormProps) {
   const [studentPhone, setStudentPhone] = React.useState("")
   const [parentPhone, setParentPhone] = React.useState("")
   const [relationship, setRelationship] = React.useState("")
+  const [otherRelationship, setOtherRelationship] = React.useState("")
   const [role, setRole] = React.useState<Role>("student")
   const [terms, setTerms] = React.useState(false)
   const [loading, setLoading] = React.useState(false)
@@ -46,10 +47,20 @@ export function SignupForm({ lang }: SignupFormProps) {
   const label = (key: string) => t(key as any, lang)
 
   const isParentOrStudent = role === "student" || role === "parent"
+  const showOtherRelationship = relationship === "other"
   const passwordsMatch = confirm.length > 0 && password === confirm
 
   const requiredFieldsFilled =
-    Boolean(name) && Boolean(email) && Boolean(password) && Boolean(confirm) && Boolean(terms)
+    Boolean(name) &&
+    Boolean(email) &&
+    Boolean(password) &&
+    Boolean(confirm) &&
+    Boolean(terms) &&
+    (!isParentOrStudent ||
+      (Boolean(studentName) &&
+        Boolean(studentPhone) &&
+        Boolean(parentPhone) &&
+        (relationship !== "other" || Boolean(otherRelationship))))
 
   const canSubmit = requiredFieldsFilled && passwordsMatch && !loading
 
@@ -91,6 +102,7 @@ export function SignupForm({ lang }: SignupFormProps) {
             student_phone: studentPhone,
             parent_phone: parentPhone,
             relationship,
+            other_relationship: showOtherRelationship ? otherRelationship : undefined,
             role,
           },
         },
@@ -108,6 +120,8 @@ export function SignupForm({ lang }: SignupFormProps) {
             student_phone: isParentOrStudent ? studentPhone : undefined,
             parent_phone: isParentOrStudent ? parentPhone : undefined,
             relationship: isParentOrStudent ? relationship : undefined,
+            other_relationship:
+              isParentOrStudent && showOtherRelationship ? otherRelationship : undefined,
           })
           if (profileError) throw profileError
         } catch {
@@ -308,6 +322,20 @@ export function SignupForm({ lang }: SignupFormProps) {
                   <SelectItem value="other">{label("signup.other")}</SelectItem>
                 </SelectContent>
               </Select>
+              {showOtherRelationship && (
+                <div className="space-y-2">
+                  <Label htmlFor="auth-other-relationship">{label("auth.who_owns_number")}</Label>
+                  <Input
+                    id="auth-other-relationship"
+                    type="text"
+                    placeholder="e.g. Guardian, Uncle, Aunt"
+                    value={otherRelationship}
+                    onChange={(e) => setOtherRelationship(e.target.value)}
+                    required
+                    disabled={loading}
+                  />
+                </div>
+              )}
             </div>
           </>
         )}
