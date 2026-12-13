@@ -125,6 +125,7 @@ export type TranslationKey =
   | "auth.signing_in"
   | "auth.session_secure"
   | "auth.passwords_must_match"
+  | "auth.passwords_match"
   | "auth.terms_required"
   | "auth.terms_required_desc"
   | "auth.passwords_do_not_match"
@@ -281,6 +282,7 @@ const translations: Record<Lang, Record<TranslationKey, string>> = {
     "auth.signing_in": "Signing in...",
     "auth.session_secure": "Session secured",
     "auth.passwords_must_match": "Passwords must match",
+    "auth.passwords_match": "Passwords match",
     "auth.terms_required": "Terms required",
     "auth.terms_required_desc": "Please accept the terms and conditions to continue.",
     "auth.passwords_do_not_match": "Passwords do not match",
