@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { ArrowRight, AlertCircle } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 import { useToast } from "@/components/ui/toast"
 import { supabase } from "@/lib/supabase"
 import { getHomePath } from "@/hooks/useAuth"
@@ -26,7 +26,6 @@ export function LoginForm({ lang, onForgotPassword }: LoginFormProps) {
   const [password, setPassword] = React.useState("")
   const [rememberMe, setRememberMe] = React.useState(false)
   const [loading, setLoading] = React.useState(false)
-  const [submitted, setSubmitted] = React.useState(false)
   const { toast } = useToast()
   const navigate = useNavigate()
   const label = (key: string) => t(key as any, lang)
@@ -43,7 +42,6 @@ export function LoginForm({ lang, onForgotPassword }: LoginFormProps) {
       return
     }
     setLoading(true)
-    setSubmitted(true)
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
@@ -61,7 +59,6 @@ export function LoginForm({ lang, onForgotPassword }: LoginFormProps) {
       })
     } finally {
       setLoading(false)
-      setSubmitted(false)
     }
   }
 
@@ -152,7 +149,7 @@ export function LoginForm({ lang, onForgotPassword }: LoginFormProps) {
       <Button
         type="submit"
         className="w-full py-3.5 text-base font-semibold"
-        disabled={loading || submitted}
+        disabled={loading}
       >
         {loading ? (
           <>
@@ -191,16 +188,6 @@ export function LoginForm({ lang, onForgotPassword }: LoginFormProps) {
         {label("login.google")}
       </Button>
       </motion.form>
-
-    {submitted && (
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="mt-4 flex items-center gap-2 text-xs text-primary font-medium"
-      >
-        <AlertCircle className="h-3 w-3" /> {label("auth.session_secure")}
-      </motion.div>
-    )}
     </>
   )
 }
