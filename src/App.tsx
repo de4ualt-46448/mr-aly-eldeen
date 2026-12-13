@@ -5,8 +5,7 @@ import { ToastProvider } from "@/components/ui/toast"
 import { HomePage } from "@/pages/home/HomePage"
 import { GradePage } from "@/pages/grades/GradePage"
 import { LessonPage } from "@/pages/lesson/LessonPage"
-import { LoginPage } from "@/pages/auth/LoginPage"
-import { SignupPage } from "@/pages/auth/SignupPage"
+import { AuthPage } from "@/pages/auth/AuthPage"
 import { DashboardPage } from "@/pages/dashboard/DashboardPage"
 import { AdminPage } from "@/pages/admin/AdminPage"
 import { TeacherDashboardPage } from "@/pages/teacher/TeacherDashboardPage"
@@ -46,8 +45,8 @@ export function App() {
             <Route path="/" element={<HomePage lang={lang} />} />
             <Route path="/grades" element={<GradePage lang={lang} />} />
             <Route path="/lesson/:gradeId" element={<LessonPage lang={lang} />} />
-            <Route path="/login" element={<LoginPage lang={lang} />} />
-            <Route path="/signup" element={<SignupPage lang={lang} />} />
+            <Route path="/login" element={<AuthPage lang={lang} initialMode="login" />} />
+            <Route path="/signup" element={<AuthPage lang={lang} initialMode="signup" />} />
             <Route
               path="/dashboard"
               element={

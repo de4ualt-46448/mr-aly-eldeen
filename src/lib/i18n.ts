@@ -120,6 +120,31 @@ export type TranslationKey =
   | "common.required_field"
   | "supabase_banner.title"
   | "supabase_banner.desc"
+  | "auth.remember_me"
+  | "auth.forgot_password"
+  | "auth.signing_in"
+  | "auth.session_secure"
+  | "auth.passwords_must_match"
+  | "auth.terms_required"
+  | "auth.terms_required_desc"
+  | "auth.passwords_do_not_match"
+  | "auth.passwords_do_not_match_short"
+  | "auth.i_accept"
+  | "auth.terms"
+  | "auth.and"
+  | "auth.privacy"
+  | "auth.account_ready"
+  | "auth.reset_password"
+  | "auth.reset_instructions"
+  | "auth.enter_valid_email"
+  | "auth.reset_sent"
+  | "auth.reset_sent_desc"
+  | "auth.reset_email_sent"
+  | "auth.reset_check_email"
+  | "auth.reset_if_not_received"
+  | "auth.send_reset_link"
+  | "auth.sending"
+  | "auth.back_to_sign_in"
 
 const translations: Record<Lang, Record<TranslationKey, string>> = {
   en: {
@@ -251,6 +276,31 @@ const translations: Record<Lang, Record<TranslationKey, string>> = {
     "supabase_banner.title": "Supabase not configured",
     "supabase_banner.desc":
       "Supabase credentials have not been configured yet. To enable account creation and login, add real credentials (VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY) to the .env file, then run supabase/schema.sql in the Supabase dashboard.",
+    "auth.remember_me": "Remember me",
+    "auth.forgot_password": "Forgot password?",
+    "auth.signing_in": "Signing in...",
+    "auth.session_secure": "Session secured",
+    "auth.passwords_must_match": "Passwords must match",
+    "auth.terms_required": "Terms required",
+    "auth.terms_required_desc": "Please accept the terms and conditions to continue.",
+    "auth.passwords_do_not_match": "Passwords do not match",
+    "auth.passwords_do_not_match_short": "Passwords do not match",
+    "auth.i_accept": "I accept the",
+    "auth.terms": "Terms of Service",
+    "auth.and": "and",
+    "auth.privacy": "Privacy Policy",
+    "auth.account_ready": "Account ready",
+    "auth.reset_password": "Reset password",
+    "auth.reset_instructions": "Enter the email address on your account and we will send you a link to reset your password.",
+    "auth.enter_valid_email": "Please enter a valid email address.",
+    "auth.reset_sent": "Reset email sent",
+    "auth.reset_sent_desc": "If an account exists for this email, you will receive a reset link shortly.",
+    "auth.reset_email_sent": "Reset link sent",
+    "auth.reset_check_email": "Check your inbox for a link to reset your password.",
+    "auth.reset_if_not_received": "If you don't see an email, check your spam folder or try again.",
+    "auth.send_reset_link": "Send reset link",
+    "auth.sending": "Sending...",
+    "auth.back_to_sign_in": "Back to sign in",
   },
 }
 
