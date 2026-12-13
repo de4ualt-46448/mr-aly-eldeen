@@ -7,6 +7,7 @@ import {
   Select,
   SelectContent,
   SelectItem,
+  SelectItemText,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
@@ -314,7 +315,9 @@ export function SignupForm({ lang }: SignupFormProps) {
                 disabled={loading}
               >
                 <SelectTrigger id="auth-relationship-trigger">
-                  <SelectValue placeholder="Select relationship" />
+                  <SelectValue placeholder="Select relationship">
+                    <SelectItemText />
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="father">{label("signup.father")}</SelectItem>
@@ -348,7 +351,9 @@ export function SignupForm({ lang }: SignupFormProps) {
             disabled={loading}
           >
             <SelectTrigger id="auth-role-trigger">
-              <SelectValue placeholder="Select role" />
+              <SelectValue placeholder="Select role">
+                <SelectItemText />
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="student">{label("signup.student")}</SelectItem>
