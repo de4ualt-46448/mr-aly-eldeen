@@ -194,9 +194,7 @@ export function LessonPage({ lang }: { lang: Lang }) {
       <div className="px-4 sm:px-6 lg:px-8 py-10">
         <div className="max-w-xl mx-auto">
           <h1 className="text-2xl font-bold text-text mb-2">{label("common.loading")}</h1>
-          <p className="text-muted">
-            {lang === "ar" ? "جاري تحميل الدرس، يرجى الانتظار." : "Loading lesson, please wait."}
-          </p>
+          <p className="text-muted">Loading lesson, please wait.</p>
         </div>
       </div>
     )

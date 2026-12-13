@@ -21,127 +21,127 @@ export interface Lesson {
 }
 
 export const GRADES: Grade[] = [
-  { id: "1", name: "الصف الأول الإعدادي", subject: "الرياضيات", lessonCount: 3 },
-  { id: "2", name: "الصف الثاني الإعدادي", subject: "الرياضيات", lessonCount: 3 },
-  { id: "3", name: "الصف الثالث الإعدادي", subject: "الرياضيات", lessonCount: 3 },
+  { id: "1", name: "Grade 1", subject: "Mathematics", lessonCount: 3 },
+  { id: "2", name: "Grade 2", subject: "Mathematics", lessonCount: 3 },
+  { id: "3", name: "Grade 3", subject: "Mathematics", lessonCount: 3 },
 ]
 
 export const LESSONS: Lesson[] = [
-  // الصف الأول الإعدادي
+  // Grade 1
   {
     id: "g1-l1",
     gradeId: "1",
-    title: "الأعداد الطبيعية",
-    content: "نتعلم في هذا الدرس مفهوم الأعداد الطبيعية، وكيفية قراءتها وكتابتها، ومقارنتها وترتيبها على خط الأعداد.",
+    title: "Natural Numbers",
+    content: "In this lesson, we learn the concept of natural numbers, how to read and write them, compare them, and order them on a number line.",
     mcq: {
-      question: "أي الأعداد التالية عدد طبيعي؟",
+      question: "Which of the following is a natural number?",
       options: ["-5", "0", "12", "3.5"],
       correctAnswer: 2,
-      explanation: "الأعداد الطبيعية تبدأ من 1 فصاعداً، فـ 12 عدد طبيعي.",
+      explanation: "Natural numbers start from 1 onward, so 12 is a natural number.",
     },
   },
   {
     id: "g1-l2",
     gradeId: "1",
-    title: "الجمع والطرح على الأعداد الصحيحة",
-    content: "نتدرب على عملية الجمع والطرح للأعداد الصحيحة الموجبة والسالبة، واستخدام الخصائص لتبسيط العمليات.",
+    title: "Addition and Subtraction of Integers",
+    content: "We practice addition and subtraction of positive and negative integers, and use properties to simplify operations.",
     mcq: {
-      question: "ما نتيجة (-5) + 8؟",
+      question: "What is the result of (-5) + 8?",
       options: ["-13", "-3", "3", "13"],
       correctAnswer: 2,
-      explanation: "عند جمع عددين بعلامتين مختلفتين، نطرح ونأخذ علامة العدد الأكبر، إذن النتيجة 3.",
+      explanation: "When adding numbers with different signs, we subtract and take the sign of the larger number, so the result is 3.",
     },
   },
   {
     id: "g1-l3",
     gradeId: "1",
-    title: "المفاهيم الهندسية الأساسية",
-    content: "نتعرف على النقطة والخط المستقيم والنصف المستقيم والشعة، وكيفية تسمية الزوايا وقياسها.",
+    title: "Basic Geometry Concepts",
+    content: "We learn about points, lines, rays, line segments, and how to name and measure angles.",
     mcq: {
-      question: "كم عدد نقاط نهاية للخط المستقيم؟",
-      options: ["لا يوجد", "نقطتان", "نهاية واحدة", "ثلاث"],
+      question: "How many endpoints does a line have?",
+      options: ["None", "Two", "One", "Three"],
       correctAnswer: 0,
-      explanation: "الخط المستقيم يمتد في الاتجاهين إلى ما لا نهاية، وليس له نقاط نهاية.",
+      explanation: "A line extends infinitely in both directions and has no endpoints.",
     },
   },
-  // الصف الثاني الإعدادي
+  // Grade 2
   {
     id: "g2-l1",
     gradeId: "2",
-    title: "المعادلة الخطية في متغير واحد",
-    content: "نتعلم كيفية حل المعادلة الخطية ax + b = 0، وتطبيقها على المسائل التطبيقية.",
+    title: "Linear Equation in One Variable",
+    content: "We learn how to solve linear equations ax + b = 0 and apply them to real-world problems.",
     mcq: {
-      question: "ما قيمة x في المعادلة 2x - 6 = 0؟",
+      question: "What is x in the equation 2x - 6 = 0?",
       options: ["-3", "3", "6", "-6"],
       correctAnswer: 1,
-      explanation: "ننقل 6 إلى جهة ثانية ونقسّم على 2: 2x = 6، إذن x = 3.",
+      explanation: "Move 6 to the other side and divide by 2: 2x = 6, so x = 3.",
     },
   },
   {
     id: "g2-l2",
     gradeId: "2",
-    title: "أنواع المضلعات ومجموع الزوايا",
-    content: "نتعرف على أنواع المضلعات، ومجموع زواياها الداخلية، والمضلعات المنتظمة.",
+    title: "Types of Polygons and Sum of Angles",
+    content: "We learn types of polygons, sum of their interior angles, and regular polygons.",
     mcq: {
-      question: "مجموع زوايا أي مثلث يساوي؟",
+      question: "Sum of angles of any triangle equals?",
       options: ["90°", "180°", "270°", "360°"],
       correctAnswer: 1,
-      explanation: "مجموع زوايا أي مثلث من أي نوع يساوي 180 درجة.",
+      explanation: "Sum of angles of any triangle equals 180 degrees.",
     },
   },
   {
     id: "g2-l3",
     gradeId: "2",
-    title: "مساحة الدائرة ومحيطها",
-    content: "نتعلم صيغة محيط الدائرة ومساحتها باستخدام باي (π)، ونطبقها على الأشكال المركبة.",
+    title: "Circle Area and Circumference",
+    content: "We learn the formula for circumference and area of a circle using pi (π), and apply to compound shapes.",
     mcq: {
-      question: "ما صيغة مساحة الدائرة؟",
+      question: "What is the formula for circle area?",
       options: ["2πr", "πr²", "πd", "πr"],
       correctAnswer: 1,
-      explanation: "مساحة الدائرة تساوي π مضروباً في مربع النصف القطر r².",
+      explanation: "Circle area equals π times radius squared r².",
     },
   },
-  // الصف الثالث الإعدادي
+  // Grade 3
   {
     id: "g3-l1",
     gradeId: "3",
-    title: "الجذور التربيعية",
-    content: "نتعرف على الجذر التربيعي، وكيفية تبسيط التجذير، وعمليات الجمع والضرب على الجذور.",
+    title: "Square Roots",
+    content: "We learn about square roots, simplifying radicals, and operations of addition and multiplication on roots.",
     mcq: {
-      question: "ما قيمة √144؟",
+      question: "What is √144?",
       options: ["11", "12", "13", "14"],
       correctAnswer: 1,
-      explanation: "لأن 12 × 12 = 144، إذن الجذر التربيعي لـ 144 يساوي 12.",
+      explanation: "Since 12 × 12 = 144, the square root of 144 is 12.",
     },
   },
   {
     id: "g3-l2",
     gradeId: "3",
-    title: "الإحصاء والتمثيل البياني",
-    content: "نتعلم كيفية تنظيم البيانات في جداول تكرارية، وتمثيلها بالرسم البياني الشريطي والدائري.",
+    title: "Statistics and Graphical Representation",
+    content: "We learn how to organize data in frequency tables and represent it with bar and pie charts.",
     mcq: {
-      question: "أي رسم بياني يظهر أجزاء الكل؟",
-      options: ["الشريطي", "الدائري", "الخطّي", "النقطي"],
+      question: "Which chart shows parts of a whole?",
+      options: ["Bar", "Pie", "Line", "Dot"],
       correctAnswer: 1,
-      explanation: "الرسم البياني الدائري يظهر أجزاء الكل كنسب مئوية.",
+      explanation: "A pie chart shows parts of a whole as percentages.",
     },
   },
   {
     id: "g3-l3",
     gradeId: "3",
-    title: "التشابه بين المثلثات",
-    content: "نتعلم شروط تشابه المثلثات (ز.ز.ز، ج.ز.ج، ج.ج.ج)، ونستخدمها في حل المسائل الهندسية.",
+    title: "Triangle Similarity",
+    content: "We learn similarity conditions for triangles (AA, SAS, SSS) and use them to solve geometry problems.",
     mcq: {
-      question: "أي شرط يثبت تشابه مثلثين؟",
-      options: ["ز.ع.ز", "ز.ز.ز", "ج.ع.ع", "ع.ع.ع"],
+      question: "Which condition proves two triangles are similar?",
+      options: ["S.A.S", "A.A", "S.S.A", "A.S.S"],
       correctAnswer: 1,
-      explanation: "شرط ز.ز.ز (زاويتان متطابقتان) يكفي لإثبات تشابه المثلثين.",
+      explanation: "Condition A.A (two matching angles) is enough to prove triangle similarity.",
     },
   },
 ]
 
 export function getLessonById(id: string) {
-    return LESSONS.find((l) => l.id === id)
+  return LESSONS.find((l) => l.id === id)
 }
 
 export function getLessonsForGrade(gradeId: GradeId) {

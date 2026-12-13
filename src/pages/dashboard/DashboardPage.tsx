@@ -11,7 +11,6 @@ import {
   Clock,
   BookOpen,
   TrendingUp,
-  Award,
   ChevronRight,
 } from "lucide-react"
 import { supabase } from "@/lib/supabase"
@@ -119,15 +118,10 @@ export function DashboardPage({ lang }: { lang: Lang }) {
     const completedIds = new Set(completed.map((p) => p.lesson_id))
     const nextLesson = lessons ? lessons.find((l) => !completedIds.has(l.id)) : undefined
 
-    const { data: certificates } = await supabase
-      .from("certificates")
-      .select("id, title")
-      .eq("student_id", userId)
-
     const lessonById = new Map((lessons || []).map((l) => [l.id, l.title]))
     const activityItems: Activity[] = completed.slice(0, 5).map((p) => ({
       time: timeAgo(p.updated_at),
-      action: label("dashboard.recent_activity").split(" ")[0],
+      action: "Recent Activity",
       target: lessonById.get(p.lesson_id) || "Lesson",
       status: "completed",
     }))
@@ -135,7 +129,7 @@ export function DashboardPage({ lang }: { lang: Lang }) {
     if (!mounted) return
 
     setStats([
-      { label: label("stats.students"), value: `${completedCount} ساعة`, desc: "This week", icon: Clock },
+      { label: label("stats.students"), value: `${completedCount} hours`, desc: "This week", icon: Clock },
       {
         label: label("stats.lessons"),
         value: `${completedCount} / ${totalLessons}`,
@@ -147,12 +141,6 @@ export function DashboardPage({ lang }: { lang: Lang }) {
         value: `${avgScore}%`,
         desc: completed.length > 0 ? "Your average" : "No grades yet",
         icon: TrendingUp,
-      },
-      {
-        label: "Certificates",
-        value: `${(certificates || []).length}`,
-        desc: "Earned",
-        icon: Award,
       },
     ])
     setUpcoming(nextLesson
@@ -179,7 +167,6 @@ export function DashboardPage({ lang }: { lang: Lang }) {
       { label: "Classes", value: `${classCount}`, desc: "Your classes", icon: Clock },
       { label: "Lessons", value: "—", desc: "Teacher dashboard", icon: BookOpen },
       { label: "GPA", value: "—", desc: "Teacher dashboard", icon: TrendingUp },
-      { label: "Certificates", value: "—", desc: "Teacher dashboard", icon: Award },
     ])
     setUpcoming({ title: "", grade: "", desc: "" })
     setActivities([])
@@ -195,22 +182,21 @@ export function DashboardPage({ lang }: { lang: Lang }) {
       { label: "Total Accounts", value: String(total), desc: "All users", icon: Clock },
       { label: "Lessons", value: "—", desc: "Admin dashboard", icon: BookOpen },
       { label: "GPA", value: "—", desc: "Admin dashboard", icon: TrendingUp },
-      { label: "Certificates", value: "—", desc: "Admin dashboard", icon: Award },
     ])
     setUpcoming({ title: "", grade: "", desc: "" })
     setActivities([])
   }
 
   function timeAgo(iso: string | null): string {
-    if (!iso) return lang === "ar" ? "منذ فترة" : "Sometime ago"
+    if (!iso) return "Sometime ago"
     const d = new Date(iso)
     const now = new Date()
     const diffMins = Math.floor((now.getTime() - d.getTime()) / 60000)
-    if (diffMins < 60) return lang === "ar" ? `منذ ${diffMins} دقيقة` : `${diffMins} min ago`
+    if (diffMins < 60) return `${diffMins} min ago`
     const diffHours = Math.floor(diffMins / 60)
-    if (diffHours < 24) return lang === "ar" ? `منذ ${diffHours} ساعة` : `${diffHours} hrs ago`
+    if (diffHours < 24) return `${diffHours} hrs ago`
     const diffDays = Math.floor(diffHours / 24)
-    return lang === "ar" ? `منذ ${diffDays} أيام` : `${diffDays} days ago`
+    return `${diffDays} days ago`
   }
 
   return (
@@ -220,9 +206,6 @@ export function DashboardPage({ lang }: { lang: Lang }) {
           <h1 className="text-2xl font-bold text-text mb-1">{label("dashboard.title")}</h1>
           <p className="text-muted">{label("dashboard.subtitle")}</p>
         </div>
-        <Button asChild className="px-4 py-2">
-          <Link to="/certificates">{label("dashboard.view_certificates")}</Link>
-        </Button>
       </div>
 
       {stats.length > 0 && (
@@ -274,12 +257,6 @@ export function DashboardPage({ lang }: { lang: Lang }) {
                 <Link to="/grades">{label("dashboard.start_lesson")}</Link>
               </Button>
               <Button variant="outline" asChild className="w-full">
-                <Link to="/teacher">{label("dashboard.teacher_dashboard")}</Link>
-              </Button>
-              <Button variant="outline" asChild className="w-full">
-                <Link to="/certificates">{label("dashboard.my_certificates")}</Link>
-              </Button>
-              <Button variant="ghost" asChild className="w-full">
                 <Link to="/grades">{label("dashboard.all_lessons")}</Link>
               </Button>
             </div>
@@ -321,7 +298,7 @@ export function DashboardPage({ lang }: { lang: Lang }) {
                   {activities.length === 0 && (
                     <tr>
                       <td colSpan={4} className="py-8 text-center text-muted">
-                        {lang === "ar" ? "لا نشاط بعد." : "No activity yet."}
+                        {label("dashboard.no_activity")}
                       </td>
                     </tr>
                   )}

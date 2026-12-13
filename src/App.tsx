@@ -8,7 +8,6 @@ import { LessonPage } from "@/pages/lesson/LessonPage"
 import { LoginPage } from "@/pages/auth/LoginPage"
 import { SignupPage } from "@/pages/auth/SignupPage"
 import { DashboardPage } from "@/pages/dashboard/DashboardPage"
-import { CertificatesPage } from "@/pages/certificates/CertificatesPage"
 import { AdminPage } from "@/pages/admin/AdminPage"
 import { TeacherDashboardPage } from "@/pages/teacher/TeacherDashboardPage"
 import { ClassManagementPage } from "@/pages/teacher/ClassManagementPage"
@@ -27,24 +26,18 @@ function supabaseNotConfigured() {
 }
 
 export function App() {
-  const { lang, setLang } = useLanguage()
+  const { lang } = useLanguage()
 
   return (
     <ToastProvider>
       <BrowserRouter>
-        <div
-          className="min-h-screen bg-background text-text rtl-layout"
-          dir={lang === "ar" ? "rtl" : "ltr"}
-          lang={lang}
-        >
-          <Navbar setLang={setLang} lang={lang} />
+        <div className="min-h-screen bg-background text-text">
+          <Navbar lang={lang} />
           {supabaseNotConfigured() && (
             <div className="px-4 sm:px-6 lg:px-8 py-3">
               <div className="bg-primary/10 border border-primary/20 text-primary rounded-xl p-4">
                 <p className="text-sm">
-                  {lang === "ar"
-                    ? "تم اكتشاف أن بيانات Supabase غير مضبوطة بعد. أضف بيانات الاعتماد الحقيقية (VITE_SUPABASE_URL و VITE_SUPABASE_ANON_KEY) في ملف .env، ثم نفذ supabase/schema.sql في لوحة تحكم Supabase."
-                    : "Supabase credentials are not configured yet. To enable account creation and login, add real credentials (VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY) to the .env file, then run supabase/schema.sql in the Supabase dashboard."}
+                  Supabase credentials are not configured yet. To enable account creation and login, add real credentials (VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY) to the .env file, then run supabase/schema.sql in the Supabase dashboard.
                 </p>
               </div>
             </div>
@@ -60,14 +53,6 @@ export function App() {
               element={
                 <RequireRole allowedRoles={["student", "parent"] as Role[]}>
                   <DashboardPage lang={lang} />
-                </RequireRole>
-              }
-            />
-            <Route
-              path="/certificates"
-              element={
-                <RequireRole allowedRoles={["student", "parent"] as Role[]}>
-                  <CertificatesPage lang={lang} />
                 </RequireRole>
               }
             />

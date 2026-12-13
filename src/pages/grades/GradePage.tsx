@@ -105,9 +105,7 @@ export function GradePage({ lang }: { lang: Lang }) {
       <div className="px-4 sm:px-6 lg:px-8 py-10">
         <div className="max-w-xl mx-auto">
           <h1 className="text-2xl font-bold text-text mb-2">{label("common.loading")}</h1>
-          <p className="text-muted">
-            {lang === "ar" ? "جاري تحميل الصفوف، يرجى الانتظار." : "Loading grades, please wait."}
-          </p>
+          <p className="text-muted">Loading grades, please wait.</p>
         </div>
       </div>
     )
@@ -117,14 +115,8 @@ export function GradePage({ lang }: { lang: Lang }) {
     return (
       <div className="px-4 sm:px-6 lg:px-8 py-10">
         <div className="max-w-xl mx-auto">
-          <h1 className="text-2xl font-bold text-text mb-2">
-            {lang === "ar" ? "لا صفوف متاحة" : "No grades available"}
-          </h1>
-          <p className="text-muted">
-            {lang === "ar"
-              ? "لم يتم العثور على صفوف دراسية. يرجى التواصل مع المسؤول."
-              : "No grades found. Please contact the administrator."}
-          </p>
+          <h1 className="text-2xl font-bold text-text mb-2">No grades available</h1>
+          <p className="text-muted">No grades found. Please contact the administrator.</p>
         </div>
       </div>
     )

@@ -48,14 +48,8 @@
       Roboto,
       'Helvetica Neue',
       Arial,
-      'Noto Sans Arabic',
-      'Segoe UI Arabic',
       sans-serif;
     line-height: 1.5;
-  }
-
-  .rtl-layout {
-    direction: rtl;
   }
 
   input::placeholder,

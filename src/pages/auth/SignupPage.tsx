@@ -33,26 +33,36 @@ export function SignupPage({ lang }: { lang: Lang }) {
   const [studentPhone, setStudentPhone] = useState("")
   const [parentPhone, setParentPhone] = useState("")
   const [relationship, setRelationship] = useState("")
-  const [role, setRole] = useState<"student" | "parent">("student")
+  const [role, setRole] = useState<"student" | "parent" | "teacher">("student")
   const [loading, setLoading] = useState(false)
   const { toast } = useToast()
   const navigate = useNavigate()
   const label = (key: string) => t(key as any, lang)
+
+  const isParentOrStudent = role === "student" || role === "parent"
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (password !== confirm) {
       toast({
         title: label("signup.mismatch_passwords"),
-        description: lang === "ar" ? "تأكد من تأكيد كلمة المرور بشكل صحيح" : "Please confirm your password correctly",
+        description: "Please confirm your password correctly",
         variant: "destructive",
       })
       return
     }
-    if (!studentName || !studentPhone || !parentPhone || !relationship || !role) {
+    if (!name || !email || !password || !confirm) {
       toast({
         title: label("signup.complete_fields"),
-        description: lang === "ar" ? "تأكد من إدخال اسم الطالب ورقمي الهاتف والعلاقة والدور." : "Please fill in the student name, phone numbers, relationship, and role.",
+        description: "Please fill in all required fields.",
+        variant: "destructive",
+      })
+      return
+    }
+    if (isParentOrStudent && (!studentName || !studentPhone || !parentPhone || !relationship)) {
+      toast({
+        title: label("signup.complete_fields"),
+        description: "Please fill in the student name, phone numbers, relationship, and role.",
         variant: "destructive",
       })
       return
@@ -83,9 +93,9 @@ export function SignupPage({ lang }: { lang: Lang }) {
             email,
             full_name: name,
             role: profileRole,
-            student_phone: studentPhone,
-            parent_phone: parentPhone,
-            relationship,
+            student_phone: isParentOrStudent ? studentPhone : undefined,
+            parent_phone: isParentOrStudent ? parentPhone : undefined,
+            relationship: isParentOrStudent ? relationship : undefined,
           })
           if (profileError) throw profileError
         } catch {
@@ -121,8 +131,8 @@ export function SignupPage({ lang }: { lang: Lang }) {
               to="/"
               className="flex items-center justify-center gap-2 text-text font-bold text-lg mb-4"
             >
-              <span className="text-primary font-bold">م</span>
-              <span>السيد Aly Eldeen</span>
+              <span className="text-primary font-bold">M</span>
+              <span>Mr. Aly Eldeen</span>
             </Link>
             <h2 className="text-2xl font-bold text-text mb-2">{label("signup.title")}</h2>
             <p className="text-muted">{label("signup.subtitle")}</p>
@@ -139,7 +149,7 @@ export function SignupPage({ lang }: { lang: Lang }) {
                   <Input
                     id="name"
                     type="text"
-                    placeholder={lang === "ar" ? "أحمد محمد علي" : "Ahmed Mohamed Ali"}
+                    placeholder="Ahmed Mohamed Ali"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     required
@@ -178,61 +188,66 @@ export function SignupPage({ lang }: { lang: Lang }) {
                     required
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="student-name">{label("signup.student_name")}</Label>
-                  <Input
-                    id="student-name"
-                    type="text"
-                    placeholder={lang === "ar" ? "أحمد محمد علي" : "Ahmed Mohamed Ali"}
-                    value={studentName}
-                    onChange={(e) => setStudentName(e.target.value)}
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="student-phone">{label("signup.student_phone")}</Label>
-                  <Input
-                    id="student-phone"
-                    type="tel"
-                    placeholder="+20 100 000 0000"
-                    value={studentPhone}
-                    onChange={(e) => setStudentPhone(e.target.value)}
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="parent-phone">{label("signup.parent_phone")}</Label>
-                  <Input
-                    id="parent-phone"
-                    type="tel"
-                    placeholder="+20 100 000 0000"
-                    value={parentPhone}
-                    onChange={(e) => setParentPhone(e.target.value)}
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="relationship">{label("signup.relationship")}</Label>
-                  <Select value={relationship} onValueChange={(v) => setRelationship(v ?? "")}>
-                    <SelectTrigger id="relationship-trigger">
-                      <SelectValue placeholder={lang === "ar" ? "اختر علاقة الرقم" : "Select relationship"} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="father">{label("signup.father")}</SelectItem>
-                      <SelectItem value="mother">{label("signup.mother")}</SelectItem>
-                      <SelectItem value="other">{label("signup.other")}</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+                {isParentOrStudent && (
+                  <>
+                    <div className="space-y-2">
+                      <Label htmlFor="student-name">{label("signup.student_name")}</Label>
+                      <Input
+                        id="student-name"
+                        type="text"
+                        placeholder="Ahmed Mohamed Ali"
+                        value={studentName}
+                        onChange={(e) => setStudentName(e.target.value)}
+                        required
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="student-phone">{label("signup.student_phone")}</Label>
+                      <Input
+                        id="student-phone"
+                        type="tel"
+                        placeholder="+20 100 000 0000"
+                        value={studentPhone}
+                        onChange={(e) => setStudentPhone(e.target.value)}
+                        required
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="parent-phone">{label("signup.parent_phone")}</Label>
+                      <Input
+                        id="parent-phone"
+                        type="tel"
+                        placeholder="+20 100 000 0000"
+                        value={parentPhone}
+                        onChange={(e) => setParentPhone(e.target.value)}
+                        required
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="relationship">{label("signup.relationship")}</Label>
+                      <Select value={relationship} onValueChange={(v) => setRelationship(v ?? "")}>
+                        <SelectTrigger id="relationship-trigger">
+                          <SelectValue placeholder="Select relationship" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="father">{label("signup.father")}</SelectItem>
+                          <SelectItem value="mother">{label("signup.mother")}</SelectItem>
+                          <SelectItem value="other">{label("signup.other")}</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </>
+                )}
                 <div className="space-y-2">
                   <Label htmlFor="role">{label("signup.role")}</Label>
-                  <Select value={role} onValueChange={(v) => setRole(v as "student" | "parent")}>
+                  <Select value={role} onValueChange={(v) => setRole(v as "student" | "parent" | "teacher")}>
                     <SelectTrigger id="role-trigger">
-                      <SelectValue placeholder={lang === "ar" ? "اختر الدور" : "Select role"} />
+                      <SelectValue placeholder="Select role" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="student">{label("signup.student")}</SelectItem>
                       <SelectItem value="parent">{label("signup.parent")}</SelectItem>
+                      <SelectItem value="teacher">{label("signup.teacher")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>

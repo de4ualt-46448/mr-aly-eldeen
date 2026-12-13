@@ -20,3 +20,6 @@ vite-debug.log*
 
 .vercel
 .env*
+
+# Supabase CLI temp
+supabase/.temp/

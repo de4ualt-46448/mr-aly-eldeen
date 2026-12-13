@@ -1,4 +1,4 @@
--- Supabase schema for "السيد Aly Eldeen" math learning platform
+-- Supabase schema for "Mr. Aly Eldeen" math learning platform
 -- Run this in the Supabase SQL editor. Safe to re-run: every statement is idempotent.
 -- RLS policies enforce: students see their own data, teachers see their classes/students,
 -- admins see everything. The frontend talks to Supabase with the anon key only; service-role
@@ -233,43 +233,6 @@ end $$;
 -- RLS alone cannot validate score integrity.
 
 -- ---------------------------------------------------------------------------
--- Certificates
--- ---------------------------------------------------------------------------
-create table if not exists certificates (
-  id uuid primary key default gen_random_uuid(),
-  student_id uuid references profiles(id) on delete cascade,
-  title text not null,
-  course text not null,
-  grade text not null,
-  issued_at timestamptz default now()
-);
-
-alter table certificates enable row level security;
-
-do $$
-begin
-  drop policy if exists "certificates: students read own" on certificates;
-  create policy "certificates: students read own" on certificates
-    for select using (auth.uid() = student_id);
-
-  drop policy if exists "certificates: teachers read own students" on certificates;
-  create policy "certificates: teachers read own students" on certificates
-    for select using (
-      exists (
-        select 1 from enrollments e
-        join classes c on c.id = e.class_id
-        where e.student_id = certificates.student_id and c.teacher_id = auth.uid()
-      )
-    );
-
-  drop policy if exists "certificates: admin read all" on certificates;
-  create policy "certificates: admin read all" on certificates
-    for select using (
-      exists (select 1 from profiles where id = auth.uid() and role = 'admin')
-    );
-end $$;
-
--- ---------------------------------------------------------------------------
 -- Audit log: server-side writes (edge functions using the service role)
 -- record admin/teacher actions. Only the service role inserts rows;
 -- admins read everything. No client INSERT policy exists.
@@ -318,50 +281,50 @@ end $$;
 -- Re-run safely: existing rows are skipped via ON CONFLICT DO NOTHING.
 -- ---------------------------------------------------------------------------
 insert into lessons (id, grade_id, title, content, order_index, mcq) values
-  ('g1-l1', '1', 'الأعداد الطبيعية',
-    $$نتعلم في هذا الدرس مفهوم الأعداد الطبيعية، وكيفية قراءتها وكتابتها، ومقارنتها وترتيبها على خط الأعداد.$$, 1,
+  ('g1-l1', '1', 'Natural Numbers',
+    $$In this lesson, we learn the concept of natural numbers, how to read and write them, compare them, and order them on a number line.$$, 1,
     $$
-      {"question": "أي الأعداد التالية عدد طبيعي؟", "options": ["-5", "0", "12", "3.5"], "correctAnswer": 2, "explanation": "الأعداد الطبيعية تبدأ من 1 فصاعداً، فـ 12 عدد طبيعي."}
+      {"question": "Which of the following is a natural number?", "options": ["-5", "0", "12", "3.5"], "correctAnswer": 2, "explanation": "Natural numbers start from 1 onward, so 12 is a natural number."}
     $$::jsonb),
-  ('g1-l2', '1', 'الجمع والطرح على الأعداد الصحيحة',
-    $$نتدرب على عملية الجمع والطرح للأعداد الصحيحة الموجبة والسالبة، واستخدام الخصائص لتبسيط العمليات.$$, 2,
+  ('g1-l2', '1', 'Addition and Subtraction of Integers',
+    $$We practice addition and subtraction of positive and negative integers, and use properties to simplify operations.$$, 2,
     $$
-      {"question": "ما نتيجة (-5) + 8؟", "options": ["-13", "-3", "3", "13"], "correctAnswer": 2, "explanation": "عند جمع عددين بعلامتين مختلفتين، نطرح ونأخذ علامة العدد الأكبر، إذن النتيجة 3."}
+      {"question": "What is the result of (-5) + 8?", "options": ["-13", "-3", "3", "13"], "correctAnswer": 2, "explanation": "When adding numbers with different signs, we subtract and take the sign of the larger number, so the result is 3."}
     $$::jsonb),
-  ('g1-l3', '1', 'المفاهيم الهندسية الأساسية',
-    $$نتعرف على النقطة والخط المستقيم والنصف المستقيم والشعة، وكيفية تسمية الزوايا وقياسها.$$, 3,
+  ('g1-l3', '1', 'Basic Geometry Concepts',
+    $$We learn about points, lines, rays, line segments, and how to name and measure angles.$$, 3,
     $$
-      {"question": "كم عدد نقاط نهاية للخط المستقيم؟", "options": ["لا يوجد", "نقطتان", "نهاية واحدة", "ثلاث"], "correctAnswer": 0, "explanation": "الخط المستقيم يمتد في الاتجاهين إلى ما لا نهاية، وليس له نقاط نهاية."}
+      {"question": "How many endpoints does a line have?", "options": ["None", "Two", "One", "Three"], "correctAnswer": 0, "explanation": "A line extends infinitely in both directions and has no endpoints."}
     $$::jsonb),
-  ('g2-l1', '2', 'المعادلة الخطية في متغير واحد',
-    $$نتعلم كيفية حل المعادلة الخطية ax + b = 0، وتطبيقها على المسائل التطبيقية.$$, 1,
+  ('g2-l1', '2', 'Linear Equation in One Variable',
+    $$We learn how to solve linear equations ax + b = 0 and apply them to real-world problems.$$, 1,
     $$
-      {"question": "ما قيمة x في المعادلة 2x - 6 = 0؟", "options": ["-3", "3", "6", "-6"], "correctAnswer": 1, "explanation": "ننقل 6 إلى جهة ثانية ونقسّم على 2: 2x = 6، إذن x = 3."}
+      {"question": "What is x in the equation 2x - 6 = 0?", "options": ["-3", "3", "6", "-6"], "correctAnswer": 1, "explanation": "Move 6 to the other side and divide by 2: 2x = 6, so x = 3."}
     $$::jsonb),
-  ('g2-l2', '2', 'أنواع المضلعات ومجموع الزوايا',
-    $$نتعرف على أنواع المضلعات، ومجموع زواياها الداخلية، والمضلعات المنتظمة.$$, 2,
+  ('g2-l2', '2', 'Types of Polygons and Sum of Angles',
+    $$We learn types of polygons, sum of their interior angles, and regular polygons.$$, 2,
     $$
-      {"question": "مجموع زوايا أي مثلث يساوي؟", "options": ["90°", "180°", "270°", "360°"], "correctAnswer": 1, "explanation": "مجموع زوايا أي مثلث من أي نوع يساوي 180 درجة."}
+      {"question": "Sum of angles of any triangle equals?", "options": ["90°", "180°", "270°", "360°"], "correctAnswer": 1, "explanation": "Sum of angles of any triangle equals 180 degrees."}
     $$::jsonb),
-  ('g2-l3', '2', 'مساحة الدائرة ومحيطها',
-    $$نتعلم صيغة محيط الدائرة ومساحتها باستخدام باي (π)، ونطبقها على الأشكال المركبة.$$, 3,
+  ('g2-l3', '2', 'Circle Area and Circumference',
+    $$We learn the formula for circumference and area of a circle using pi (π), and apply to compound shapes.$$, 3,
     $$
-      {"question": "ما صيغة مساحة الدائرة؟", "options": ["2πr", "πr²", "πd", "πr"], "correctAnswer": 1, "explanation": "مساحة الدائرة تساوي π مضروباً في مربع النصف القطر r²."}
+      {"question": "What is the formula for circle area?", "options": ["2πr", "πr²", "πd", "πr"], "correctAnswer": 1, "explanation": "Circle area equals π times radius squared r²."}
     $$::jsonb),
-  ('g3-l1', '3', 'الجذور التربيعية',
-    $$نتعرف على الجذر التربيعي، وكيفية تبسيط التجذير، وعمليات الجمع والضرب على الجذور.$$, 1,
+  ('g3-l1', '3', 'Square Roots',
+    $$We learn about square roots, simplifying radicals, and operations of addition and multiplication on roots.$$, 1,
     $$
-      {"question": "ما قيمة √144؟", "options": ["11", "12", "13", "14"], "correctAnswer": 1, "explanation": "لأن 12 × 12 = 144، إذن الجذر التربيعي لـ 144 يساوي 12."}
+      {"question": "What is √144?", "options": ["11", "12", "13", "14"], "correctAnswer": 1, "explanation": "Since 12 × 12 = 144, the square root of 144 is 12."}
     $$::jsonb),
-  ('g3-l2', '3', 'الإحصاء والتمثيل البياني',
-    $$نتعلم كيفية تنظيم البيانات في جداول تكرارية، وتمثيلها بالرسم البياني الشريطي والدائري.$$, 2,
+  ('g3-l2', '3', 'Statistics and Graphical Representation',
+    $$We learn how to organize data in frequency tables and represent it with bar and pie charts.$$, 2,
     $$
-      {"question": "أي رسم بياني يظهر أجزاء الكل؟", "options": ["الشريطي", "الدائري", "الخطّي", "النقطي"], "correctAnswer": 1, "explanation": "الرسم البياني الدائري يظهر أجزاء الكل كنسب مئوية."}
+      {"question": "Which chart shows parts of a whole?", "options": ["Bar", "Pie", "Line", "Dot"], "correctAnswer": 1, "explanation": "A pie chart shows parts of a whole as percentages."}
     $$::jsonb),
-  ('g3-l3', '3', 'التشابه بين المثلثات',
-    $$نتعلم شروط تشابه المثلثات (ز.ز.ز، ج.ز.ج، ج.ج.ج)، ونستخدمها في حل المسائل الهندسية.$$, 3,
+  ('g3-l3', '3', 'Triangle Similarity',
+    $$We learn similarity conditions for triangles (AA, SAS, SSS) and use them to solve geometry problems.$$, 3,
     $$
-      {"question": "أي شرط يثبت تشابه مثلثين؟", "options": ["ز.ع.ز", "ز.ز.ز", "ج.ع.ع", "ع.ع.ع"], "correctAnswer": 1, "explanation": "شرط ز.ز.ز (زاويتان متطابقتان) يكفي لإثبات تشابه المثلثين."}
+      {"question": "Which condition proves two triangles are similar?", "options": ["S.A.S", "A.A", "S.S.A", "A.S.S"], "correctAnswer": 1, "explanation": "Condition A.A (two matching angles) is enough to prove triangle similarity."}
     $$::jsonb)
 on conflict (id) do nothing;
 
@@ -373,11 +336,6 @@ on conflict (id) do nothing;
 --    UPDATE profiles SET role = 'admin' WHERE id = '<auth-users.id>';
 -- 3. Enable Google provider (Authentication > Providers > Google) and add your
 --    redirect URLs (e.g. http://localhost:5173/auth/callback and production).
--- 4. Deploy edge functions (requires the Supabase CLI):
---    supabase functions deploy issue-certificate
--- 5. Frontend: set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.
+-- 4. Frontend: set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.
 --
 -- Security model: RLS on every table; client writes go through RLS only.
--- Server-side writes (certificate issuance, audit log) go through the
--- issue-certificate edge function using the service role. The service_role key
--- never goes to the frontend.

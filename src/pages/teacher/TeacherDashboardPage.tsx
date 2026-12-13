@@ -189,17 +189,13 @@ export function TeacherDashboardPage({ lang }: { lang: Lang }) {
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-8">
           <div>
             <h2 className="text-2xl font-bold text-text">{label("nav.teacher_classes")}</h2>
-            <p className="text-muted">
-              {lang === "ar" ? "إدارة الفصول الدراسية ومتابعة تقدم الطلاب" : "Manage classrooms and track student progress"}
-            </p>
+            <p className="text-muted">Manage classrooms and track student progress</p>
           </div>
           <Button onClick={() => navigate("/teacher/classes")}>
-            {lang === "ar" ? "إدارة الفصول" : "Manage Classes"}
+            Manage Classes
           </Button>
         </div>
-        <div className="text-center py-20 text-muted">
-          {lang === "ar" ? "جاري تحميل بيانات لوحة المعلم..." : "Loading teacher dashboard data..."}
-        </div>
+        <div className="text-center py-20 text-muted">Loading teacher dashboard data...</div>
       </div>
     )
   }
@@ -209,12 +205,10 @@ export function TeacherDashboardPage({ lang }: { lang: Lang }) {
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-8">
         <div>
           <h2 className="text-2xl font-bold text-text">{label("nav.teacher_classes")}</h2>
-          <p className="text-muted">
-            {lang === "ar" ? "إدارة الفصول الدراسية ومتابعة تقدم الطلاب" : "Manage classrooms and track student progress"}
-          </p>
+          <p className="text-muted">Manage classrooms and track student progress</p>
         </div>
         <Button onClick={() => navigate("/teacher/classes")}>
-          {lang === "ar" ? "إدارة الفصول" : "Manage Classes"}
+          Manage Classes
         </Button>
       </div>
 
@@ -248,9 +242,7 @@ export function TeacherDashboardPage({ lang }: { lang: Lang }) {
             className="flex flex-col items-center gap-2"
           >
             <Zap className="h-5 w-5 text-muted" />
-            <span className="text-sm font-medium">
-              {lang === "ar" ? "إنشاء فصل جديد" : "Create New Class"}
-            </span>
+            <span className="text-sm font-medium">Create New Class</span>
           </Button>
           <Button
             variant="outline"
@@ -258,9 +250,7 @@ export function TeacherDashboardPage({ lang }: { lang: Lang }) {
             className="flex flex-col items-center gap-2"
           >
             <Users className="h-5 w-5 text-muted" />
-            <span className="text-sm font-medium">
-              {lang === "ar" ? "عرض جميع الفصول" : "View All Classes"}
-            </span>
+            <span className="text-sm font-medium">View All Classes</span>
           </Button>
           <Button
             variant="outline"
@@ -268,26 +258,22 @@ export function TeacherDashboardPage({ lang }: { lang: Lang }) {
             className="flex flex-col items-center gap-2"
           >
             <BookOpen className="h-5 w-5 text-muted" />
-            <span className="text-sm font-medium">
-              {lang === "ar" ? "استعراض الدروس" : "Browse Lessons"}
-            </span>
+            <span className="text-sm font-medium">Browse Lessons</span>
           </Button>
         </div>
       </div>
 
       <div className="bg-surface border border-border rounded-xl p-6">
-        <h3 className="text-lg font-semibold text-text mb-4">
-          {lang === "ar" ? "الفصول الأخيرة" : "Recent Classes"}
-        </h3>
+        <h3 className="text-lg font-semibold text-text mb-4">Recent Classes</h3>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-border text-muted">
-                <th className="pb-3 font-medium">{lang === "ar" ? "الفصل" : "Class"}</th>
-                <th className="pb-3 font-medium">{lang === "ar" ? "المرحلة" : "Grade"}</th>
-                <th className="pb-3 font-medium">{lang === "ar" ? "عدد الطلاب" : "Students"}</th>
-                <th className="pb-3 font-medium">{lang === "ar" ? "متوسط التقدم" : "Progress"}</th>
-                <th className="pb-3 font-medium">{lang === "ar" ? "الحالة" : "Status"}</th>
+                <th className="pb-3 font-medium">Class</th>
+                <th className="pb-3 font-medium">Grade</th>
+                <th className="pb-3 font-medium">Students</th>
+                <th className="pb-3 font-medium">Progress</th>
+                <th className="pb-3 font-medium">Status</th>
               </tr>
             </thead>
             <tbody>
@@ -295,7 +281,7 @@ export function TeacherDashboardPage({ lang }: { lang: Lang }) {
                 <tr key={c.name} className="border-b border-border/50 hover:bg-surface/50 transition">
                   <td className="py-3 text-text">{c.name}</td>
                   <td className="py-3 text-muted">{c.grade}</td>
-                  <td className="py-3 text-text">{c.students} {lang === "ar" ? "طالب" : "students"}</td>
+                  <td className="py-3 text-text">{c.students} students</td>
                   <td className="py-3 text-text">{c.progress}%</td>
                   <td className="py-3">
                     <span className="px-2 py-1 bg-green-500/10 text-green-400 rounded text-xs border border-green-500/30">

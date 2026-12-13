@@ -91,56 +91,50 @@ export function ClassManagementPage({ lang }: { lang: Lang }) {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-8">
         <div>
-          <h2 className="text-2xl font-bold text-text">
-            {lang === "ar" ? "إدارة الفصول" : "Class Management"}
-          </h2>
-          <p className="text-muted">
-            {lang === "ar" ? "إنشاء الفصول الدراسية ومتابعة طلابك" : "Create classes and track your students"}
-          </p>
+          <h2 className="text-2xl font-bold text-text">Class Management</h2>
+          <p className="text-muted">Create classes and track your students</p>
         </div>
         <Button onClick={() => setCreating(true)}>
-          {lang === "ar" ? "إنشاء فصل جديد" : "Create New Class"}
+          Create New Class
         </Button>
       </div>
 
       {creating && (
         <Card className="mb-8">
           <CardHeader>
-            <CardTitle>{lang === "ar" ? "فصل دراسي جديد" : "New Class"}</CardTitle>
-            <CardDescription>
-              {lang === "ar" ? "أضف فصلاً جديداً وابدأ متابعة طلابك" : "Add a new class and start tracking your students"}
-            </CardDescription>
+            <CardTitle>New Class</CardTitle>
+            <CardDescription>Add a new class and start tracking your students</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleCreate} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="class-name">{lang === "ar" ? "اسم الفصل" : "Class Name"}</Label>
+                <Label htmlFor="class-name">Class Name</Label>
                 <Input
                   id="class-name"
-                  placeholder={lang === "ar" ? "مثال: الصف الأول الإعدادي - أ" : "e.g. Grade 1 - Section A"}
+                  placeholder="e.g. Grade 1 - Section A"
                   value={className}
                   onChange={(e) => setClassName(e.target.value)}
                   required
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="grade">{lang === "ar" ? "المرحلة الدراسية" : "Grade Level"}</Label>
+                <Label htmlFor="grade">Grade Level</Label>
                 <Select value={grade} onValueChange={(v) => setGrade(v ?? "")}>
                   <SelectTrigger id="grade">
-                    <SelectValue placeholder={lang === "ar" ? "اختر المرحلة" : "Select grade"} />
+                    <SelectValue placeholder="Select grade" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="grade1">{lang === "ar" ? "الأول الإعدادي" : "Grade 1"}</SelectItem>
-                    <SelectItem value="grade2">{lang === "ar" ? "الثاني الإعدادي" : "Grade 2"}</SelectItem>
-                    <SelectItem value="grade3">{lang === "ar" ? "الثالث الإعدادي" : "Grade 3"}</SelectItem>
+                    <SelectItem value="grade1">Grade 1</SelectItem>
+                    <SelectItem value="grade2">Grade 2</SelectItem>
+                    <SelectItem value="grade3">Grade 3</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <CardFooter className="pt-4 flex justify-end gap-3">
                 <Button type="button" variant="outline" onClick={() => setCreating(false)}>
-                  {lang === "ar" ? "إلغاء" : "Cancel"}
+                  Cancel
                 </Button>
-                <Button type="submit">{lang === "ar" ? "إنشاء" : "Create"}</Button>
+                <Button type="submit">Create</Button>
               </CardFooter>
             </form>
           </CardContent>
@@ -149,21 +143,19 @@ export function ClassManagementPage({ lang }: { lang: Lang }) {
 
       <Card>
         <CardHeader>
-          <CardTitle>{lang === "ar" ? "الفصول الدراسية" : "Classes"}</CardTitle>
-          <CardDescription>
-            {lang === "ar" ? "إدارة الفصول ومتابعة تقدم الطلاب" : "Manage classes and track student progress"}
-          </CardDescription>
+          <CardTitle>Classes</CardTitle>
+          <CardDescription>Manage classes and track student progress</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border text-muted">
-                  <th className="pb-3 font-medium">{lang === "ar" ? "اسم الفصل" : "Class Name"}</th>
-                  <th className="pb-3 font-medium">{lang === "ar" ? "المرحلة" : "Grade"}</th>
-                  <th className="pb-3 font-medium">{lang === "ar" ? "عدد الطلاب" : "Students"}</th>
-                  <th className="pb-3 font-medium">{lang === "ar" ? "متوسط التقدم" : "Progress"}</th>
-                  <th className="pb-3 font-medium">{lang === "ar" ? "الإجراءات" : "Actions"}</th>
+                  <th className="pb-3 font-medium">Class Name</th>
+                  <th className="pb-3 font-medium">Grade</th>
+                  <th className="pb-3 font-medium">Students</th>
+                  <th className="pb-3 font-medium">Progress</th>
+                  <th className="pb-3 font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -171,13 +163,11 @@ export function ClassManagementPage({ lang }: { lang: Lang }) {
                   <tr key={c.id} className="border-b border-border/50 hover:bg-surface/50 transition">
                     <td className="py-3 text-text">{c.name}</td>
                     <td className="py-3 text-muted">{c.grade}</td>
-                    <td className="py-3 text-text">
-                      {c.students} {lang === "ar" ? "طالب" : "students"}
-                    </td>
+                    <td className="py-3 text-text">{c.students} students</td>
                     <td className="py-3 text-text">{c.progress}%</td>
                     <td className="py-3">
                       <Button size="sm" variant="outline" onClick={() => navigate(`/teacher/classes/${c.id}`)}>
-                        {lang === "ar" ? "عرض التفاصيل" : "View Details"}
+                        View Details
                       </Button>
                     </td>
                   </tr>
@@ -186,9 +176,7 @@ export function ClassManagementPage({ lang }: { lang: Lang }) {
             </table>
           </div>
           {classes.length === 0 && (
-            <div className="py-8 text-center text-muted">
-              {lang === "ar" ? "لا توجد فصول دراسية بعد." : "No classes yet."}
-            </div>
+            <div className="py-8 text-center text-muted">No classes yet.</div>
           )}
         </CardContent>
       </Card>

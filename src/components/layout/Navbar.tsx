@@ -4,12 +4,10 @@ import {
   GraduationCap,
   LayoutDashboard,
   School,
-  Certificate,
   LogIn,
   LogOut,
   Menu,
   X,
-  Globe,
 } from "lucide-react"
 import { useState } from "react"
 import { cn } from "@/lib/utils"
@@ -21,7 +19,6 @@ import { t } from "@/lib/i18n"
 const PUBLIC_ITEMS = [
   { href: "/", labelKey: "nav.home", icon: Home },
   { href: "/grades", labelKey: "nav.grades", icon: GraduationCap },
-  { href: "/certificates", labelKey: "nav.certificates", icon: Certificate },
 ]
 
 const ROLE_ITEMS: Record<Role, { href: string; labelKey: string; icon: any }[]> = {
@@ -39,7 +36,7 @@ const ROLE_ITEMS: Record<Role, { href: string; labelKey: string; icon: any }[]> 
   ],
 }
 
-export function Navbar({ setLang, lang }: { setLang: (l: Lang) => void; lang: Lang }) {
+export function Navbar({ lang }: { lang: Lang }) {
   const navigate = useNavigate()
   const { user, authenticated, signOut } = useAuth()
   const [open, setOpen] = useState(false)
@@ -55,11 +52,11 @@ export function Navbar({ setLang, lang }: { setLang: (l: Lang) => void; lang: La
       <div className="flex items-center justify-between px-4 sm:px-6 lg:px-8 h-14">
         <Link
           to="/"
-          className={cn("flex items-center gap-2 text-text font-bold text-lg", "rtl:row-start-1")}
+          className="flex items-center gap-2 text-text font-bold text-lg"
           onClick={() => navigate("/")}
         >
-          <span className="text-primary font-bold">م</span>
-          <span>السيد Aly Eldeen</span>
+          <span className="text-primary font-bold">M</span>
+          <span>Mr. Aly Eldeen</span>
         </Link>
 
         <div className="hidden lg:flex items-center gap-1">
@@ -79,7 +76,7 @@ export function Navbar({ setLang, lang }: { setLang: (l: Lang) => void; lang: La
                   )
                 }
               >
-                <Icon className={cn("h-4 w-4", "rtl:rotate-180")} />
+                <Icon className="h-4 w-4" />
                 {label(item.labelKey)}
               </NavLink>
             )
@@ -99,7 +96,7 @@ export function Navbar({ setLang, lang }: { setLang: (l: Lang) => void; lang: La
                   )
                 }
               >
-                <Icon className={cn("h-4 w-4", "rtl:rotate-180")} />
+                <Icon className="h-4 w-4" />
                 {label(item.labelKey)}
               </NavLink>
             )
@@ -116,7 +113,7 @@ export function Navbar({ setLang, lang }: { setLang: (l: Lang) => void; lang: La
                 )
               }
             >
-              <LogIn className={cn("h-4 w-4", "rtl:rotate-180")} />
+              <LogIn className="h-4 w-4" />
               {label("nav.login")}
             </NavLink>
           )}
@@ -127,7 +124,7 @@ export function Navbar({ setLang, lang }: { setLang: (l: Lang) => void; lang: La
                 navigate("/login", { replace: true })
               }}
               className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition text-muted hover:bg-surface/50 hover:text-text"
-              aria-label={lang === "ar" ? "تسجيل الخروج" : "Logout"}
+              aria-label="Logout"
             >
               <LogOut className="h-4 w-4" /> {label("common.logout")}
             </button>
@@ -138,17 +135,9 @@ export function Navbar({ setLang, lang }: { setLang: (l: Lang) => void; lang: La
           <button
             onClick={() => setOpen(true)}
             className="p-2 rounded-lg text-muted hover:bg-surface/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            aria-label={lang === "ar" ? "فتح القائمة" : "Open menu"}
+            aria-label="Open menu"
           >
             <Menu className="h-5 w-5" />
-          </button>
-          <button
-            onClick={() => setLang(lang === "ar" ? "en" : "ar")}
-            className="p-2 rounded-lg text-muted hover:bg-surface/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            aria-label={lang === "ar" ? "تغيير اللغة إلى الإنجليزية" : "Change language to Arabic"}
-            title={lang === "ar" ? "English" : "العربية"}
-          >
-            <Globe className="h-5 w-5" />
           </button>
         </div>
       </div>
@@ -156,13 +145,13 @@ export function Navbar({ setLang, lang }: { setLang: (l: Lang) => void; lang: La
       {open && (
         <div className="lg:hidden fixed inset-0 z-50" onClick={() => setOpen(false)}>
           <div className="absolute inset-0 bg-background/95 backdrop-blur" />
-          <div className="absolute right-0 top-0 h-full w-full overflow-y-auto sm:overflow-y-visible p-6 bg-surface border-l border-border shadow-xl transform transition-transform rtl:-translate-x-full lg:translate-x-0">
+          <div className="absolute right-0 top-0 h-full w-full overflow-y-auto sm:overflow-y-visible p-6 bg-surface border-l border-border shadow-xl transform transition-transform -translate-x-full lg:translate-x-0">
             <div className="flex justify-between items-center mb-8">
               <span className="text-lg font-bold text-text">{label("common.back")}</span>
               <button
                 onClick={() => setOpen(false)}
                 className="p-2 text-muted hover:text-text"
-                aria-label={lang === "ar" ? "إغلاق القائمة" : "Close menu"}
+                aria-label="Close menu"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -176,11 +165,10 @@ export function Navbar({ setLang, lang }: { setLang: (l: Lang) => void; lang: La
                     to={item.href}
                     onClick={() => setOpen(false)}
                     className={cn(
-                      "flex items-center gap-3 w-full px-4 py-3 rounded-lg text-sm font-medium transition",
-                      "rtl:text-right"
+                      "flex items-center gap-3 w-full px-4 py-3 rounded-lg text-sm font-medium transition"
                     )}
                   >
-                    <Icon className={cn("h-4 w-4 text-primary", "rtl:rotate-180")} />
+                    <Icon className="h-4 w-4 text-primary" />
                     {label(item.labelKey)}
                   </Link>
                 )
@@ -193,11 +181,10 @@ export function Navbar({ setLang, lang }: { setLang: (l: Lang) => void; lang: La
                     to={item.href}
                     onClick={() => setOpen(false)}
                     className={cn(
-                      "flex items-center gap-3 w-full px-4 py-3 rounded-lg text-sm font-medium transition",
-                      "rtl:text-right"
+                      "flex items-center gap-3 w-full px-4 py-3 rounded-lg text-sm font-medium transition"
                     )}
                   >
-                    <Icon className={cn("h-4 w-4 text-primary", "rtl:rotate-180")} />
+                    <Icon className="h-4 w-4 text-primary" />
                     {label(item.labelKey)}
                   </Link>
                 )
@@ -207,11 +194,10 @@ export function Navbar({ setLang, lang }: { setLang: (l: Lang) => void; lang: La
                   to="/login"
                   onClick={() => setOpen(false)}
                   className={cn(
-                    "flex items-center gap-3 w-full px-4 py-3 rounded-lg text-sm font-medium transition",
-                    "rtl:text-right"
+                    "flex items-center gap-3 w-full px-4 py-3 rounded-lg text-sm font-medium transition"
                   )}
                 >
-                  <LogIn className={cn("h-4 w-4 text-primary", "rtl:rotate-180")} />
+                  <LogIn className="h-4 w-4 text-primary" />
                   {label("nav.login")}
                 </Link>
               )}
@@ -223,8 +209,7 @@ export function Navbar({ setLang, lang }: { setLang: (l: Lang) => void; lang: La
                     setOpen(false)
                   }}
                   className={cn(
-                    "flex items-center gap-3 w-full px-4 py-3 rounded-lg text-sm font-medium transition text-muted hover:bg-surface/50 hover:text-text",
-                    "rtl:text-right"
+                    "flex items-center gap-3 w-full px-4 py-3 rounded-lg text-sm font-medium transition text-muted hover:bg-surface/50 hover:text-text"
                   )}
                 >
                   <LogOut className="h-4 w-4" /> {label("common.logout")}

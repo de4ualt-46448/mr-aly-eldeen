@@ -85,8 +85,8 @@ export function LoginPage({ lang }: { lang: Lang }) {
               to="/"
               className="flex items-center justify-center gap-2 text-text font-bold text-lg mb-4"
             >
-              <span className="text-primary font-bold">م</span>
-              <span>السيد Aly Eldeen</span>
+              <span className="text-primary font-bold">M</span>
+              <span>Mr. Aly Eldeen</span>
             </Link>
             <h2 className="text-2xl font-bold text-text mb-2">{label("login.title")}</h2>
             <p className="text-muted">{label("login.subtitle")}</p>

@@ -4,8 +4,7 @@ import {
   Star,
   ShieldCheck,
   Users,
-  Sparkles,
-  Play,
+  Lock,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/hooks/useAuth"
@@ -34,14 +33,9 @@ const FEATURES = [
     icon: Users,
   },
   {
-    titleKey: "features.certificates.title",
-    descKey: "features.certificates.desc",
-    icon: Sparkles,
-  },
-  {
-    titleKey: "features.arabic.title",
-    descKey: "features.arabic.desc",
-    icon: Play,
+    titleKey: "features.data_isolation.title",
+    descKey: "features.data_isolation.desc",
+    icon: Lock,
   },
 ]
 
