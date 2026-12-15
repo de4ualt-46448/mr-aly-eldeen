@@ -7,6 +7,7 @@ import {
   Select,
   SelectContent,
   SelectItem,
+  SelectItemText,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
@@ -317,9 +318,9 @@ export function SignupForm({ lang }: SignupFormProps) {
                 <SelectValue placeholder="Select relationship" />
               </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="father">{label("signup.father")}</SelectItem>
-                  <SelectItem value="mother">{label("signup.mother")}</SelectItem>
-                  <SelectItem value="other">{label("signup.other")}</SelectItem>
+                  <SelectItem value="father"><SelectItemText>{label("signup.father")}</SelectItemText></SelectItem>
+                  <SelectItem value="mother"><SelectItemText>{label("signup.mother")}</SelectItemText></SelectItem>
+                  <SelectItem value="other"><SelectItemText>{label("signup.other")}</SelectItemText></SelectItem>
                 </SelectContent>
               </Select>
               {showOtherRelationship && (
@@ -351,8 +352,8 @@ export function SignupForm({ lang }: SignupFormProps) {
               <SelectValue placeholder="Select role" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="student">{label("signup.student")}</SelectItem>
-              <SelectItem value="parent">{label("signup.parent")}</SelectItem>
+              <SelectItem value="student"><SelectItemText>{label("signup.student")}</SelectItemText></SelectItem>
+              <SelectItem value="parent"><SelectItemText>{label("signup.parent")}</SelectItemText></SelectItem>
             </SelectContent>
           </Select>
         </div>
