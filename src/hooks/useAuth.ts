@@ -13,7 +13,7 @@ export function useAuth() {
     const loadUser = async () => {
       try {
         const { data } = await supabase.auth.getUser()
-        if (mounted) setUser(mapUser(data?.user ?? null))
+        if (mounted) setUser(await resolveUser(data?.user ?? null))
       } catch {
         if (mounted) setUser(null)
       } finally {
@@ -24,9 +24,9 @@ export function useAuth() {
 
     try {
       const { data } = supabase.auth.onAuthStateChange(
-        (_event, session) => {
+        async (_event, session) => {
           if (!mounted) return
-          setUser(mapUser(session?.user ?? null))
+          setUser(await resolveUser(session?.user ?? null))
           setLoading(false)
         }
       )
@@ -54,13 +54,29 @@ export function useAuth() {
   return { user, loading, signOut, authenticated: !!user }
 }
 
-function mapUser(u: any): User | null {
+async function resolveUser(u: any): Promise<User | null> {
   if (!u) return null
+
+  // Read role from profiles table (source of truth), fallback to user_metadata
+  let role: Role = "student"
+  try {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", u.id)
+      .single()
+    if (profile?.role) {
+      role = profile.role as Role
+    }
+  } catch {
+    // fall through to user_metadata fallback
+  }
+
   return {
     id: u.id,
     email: u.email ?? "",
     full_name: u.user_metadata?.full_name ?? u.email ?? "",
-    role: (u.user_metadata?.role as Role) ?? "student",
+    role,
     avatar_url: u.user_metadata?.avatar_url,
     created_at: u.created_at ?? "",
   }
