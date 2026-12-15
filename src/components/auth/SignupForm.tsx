@@ -22,7 +22,7 @@ import { PasswordField } from "./PasswordField"
 import { PasswordStrength } from "./PasswordStrength"
 import { GoogleIcon } from "./GoogleIcon"
 
-type Role = "student" | "parent" | "teacher"
+type Role = "student" | "parent"
 
 export interface SignupFormProps {
   lang: Lang
@@ -353,7 +353,6 @@ export function SignupForm({ lang }: SignupFormProps) {
             <SelectContent>
               <SelectItem value="student">{label("signup.student")}</SelectItem>
               <SelectItem value="parent">{label("signup.parent")}</SelectItem>
-              <SelectItem value="teacher">{label("signup.teacher")}</SelectItem>
             </SelectContent>
           </Select>
         </div>

@@ -26,11 +26,9 @@ export type TranslationKey =
   | "features.instant_tests.desc"
   | "features.progress_tracking.title"
   | "features.progress_tracking.desc"
-  | "features.teacher_dashboard.title"
-  | "features.teacher_dashboard.desc"
-  | "features.data_isolation.title"
-  | "features.data_isolation.desc"
-  | "cta.title"
+    | "features.teacher_dashboard.title"
+    | "features.teacher_dashboard.desc"
+    | "cta.title"
   | "cta.subtitle"
   | "cta.button"
   | "grades.title"
@@ -168,27 +166,24 @@ const translations: Record<Lang, Record<TranslationKey, string>> = {
     "stats.lessons": "Lessons",
     "stats.success_rate": "Success Rate",
     "stats.support": "Support",
-    "features.title": "Why choose our platform?",
-    "features.subtitle": "Everything a student and teacher needs in one place",
-    "features.interactive_lessons.title": "Interactive Lessons",
+    "features.title": "Learning becomes easier when everything connects.",
+    "features.subtitle": "A space where students can learn, practice, and improve — while teachers stay connected to every step of the journey.",
+    "features.interactive_lessons.title": "Learn at your own pace",
     "features.interactive_lessons.desc":
-      "Simplified explanations of the school math curriculum with practical examples and exercises.",
-    "features.instant_tests.title": "Instant Tests",
+      "Understand school topics through clear explanations, examples, and interactive learning materials.",
+    "features.instant_tests.title": "Practice with purpose",
     "features.instant_tests.desc":
-      "Multiple-choice questions with immediate feedback after every answer.",
-    "features.progress_tracking.title": "Progress Tracking",
+      "Put what you've learned into practice with assessments designed to test your understanding.",
+    "features.progress_tracking.title": "See how far you've come",
     "features.progress_tracking.desc":
-      "Check your completed lessons and grade average right away.",
-    "features.teacher_dashboard.title": "Teacher Dashboard",
+      "Keep track of your learning journey, completed work, and academic performance.",
+    "features.teacher_dashboard.title": "Teaching, without the clutter",
     "features.teacher_dashboard.desc":
-      "Manage classrooms and track student progress and achievements.",
-    "features.data_isolation.title": "Data Security",
-    "features.data_isolation.desc":
-      "Low-level security ensures each user can only access their own data.",
-    "cta.title": "Ready to start?",
+      "Give teachers a central space to organize classrooms, follow student performance, and manage learning activities.",
+    "cta.title": "Your classroom, reimagined.",
     "cta.subtitle":
-      "Choose your grade and start your first lesson now. Registration is free and open to everyone.",
-    "cta.button": "Choose Your Grade",
+      "Whether you're here to teach or to learn, your next step starts here.",
+    "cta.button": "Join the platform and make every learning session count.",
     "grades.title": "Choose Your Grade",
     "grades.subtitle": "Select the grade you study to start browsing lessons and tests.",
     "grades.term": "Term: First",

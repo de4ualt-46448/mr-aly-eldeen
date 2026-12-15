@@ -11,7 +11,6 @@ import {
   Clock,
   BookOpen,
   TrendingUp,
-  ChevronRight,
 } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import type { Lang } from "@/lib/i18n"
@@ -26,12 +25,6 @@ interface StatItem {
   icon: any
 }
 
-interface UpcomingLesson {
-  title: string
-  grade: string
-  desc: string
-}
-
 interface Activity {
   time: string
   action: string
@@ -41,11 +34,6 @@ interface Activity {
 
 export function DashboardPage({ lang }: { lang: Lang }) {
   const [stats, setStats] = useState<StatItem[]>([])
-  const [upcoming, setUpcoming] = useState<UpcomingLesson>({
-    title: "",
-    grade: "",
-    desc: "",
-  })
   const [activities, setActivities] = useState<Activity[]>([])
   const label = (key: string) => t(key as any, lang)
 
@@ -81,7 +69,6 @@ export function DashboardPage({ lang }: { lang: Lang }) {
       } catch {
         if (mounted) {
           setStats([])
-          setUpcoming({ title: "", grade: "", desc: "" })
           setActivities([])
         }
       }
@@ -115,9 +102,6 @@ export function DashboardPage({ lang }: { lang: Lang }) {
         ? Math.round(completed.reduce((sum, p) => sum + (p.score || 0), 0) / completed.length)
         : 0
 
-    const completedIds = new Set(completed.map((p) => p.lesson_id))
-    const nextLesson = lessons ? lessons.find((l) => !completedIds.has(l.id)) : undefined
-
     const lessonById = new Map((lessons || []).map((l) => [l.id, l.title]))
     const activityItems: Activity[] = completed.slice(0, 5).map((p) => ({
       time: timeAgo(p.updated_at),
@@ -143,13 +127,6 @@ export function DashboardPage({ lang }: { lang: Lang }) {
         icon: TrendingUp,
       },
     ])
-    setUpcoming(nextLesson
-      ? {
-          title: nextLesson.title,
-          grade: `Grade ${nextLesson.grade_id}`,
-          desc: "Next lesson in your learning path",
-        }
-      : { title: "", grade: "", desc: "" })
     setActivities(activityItems.length > 0 ? activityItems : [])
   }
 
@@ -168,7 +145,6 @@ export function DashboardPage({ lang }: { lang: Lang }) {
       { label: "Lessons", value: "—", desc: "Teacher dashboard", icon: BookOpen },
       { label: "GPA", value: "—", desc: "Teacher dashboard", icon: TrendingUp },
     ])
-    setUpcoming({ title: "", grade: "", desc: "" })
     setActivities([])
   }
 
@@ -183,7 +159,6 @@ export function DashboardPage({ lang }: { lang: Lang }) {
       { label: "Lessons", value: "—", desc: "Admin dashboard", icon: BookOpen },
       { label: "GPA", value: "—", desc: "Admin dashboard", icon: TrendingUp },
     ])
-    setUpcoming({ title: "", grade: "", desc: "" })
     setActivities([])
   }
 
@@ -229,24 +204,6 @@ export function DashboardPage({ lang }: { lang: Lang }) {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {upcoming.title && (
-          <Card className="lg:col-span-2 border border-border rounded-xl p-6">
-            <div className="flex justify-between items-start mb-4">
-              <div>
-                <h2 className="text-lg font-bold text-text mb-1">{label("dashboard.upcoming_lesson")}</h2>
-                <p className="text-sm text-muted">{upcoming.grade}</p>
-              </div>
-              <Button asChild>
-                <Link to="/lesson/3">
-                  {label("dashboard.next_lesson")} <ChevronRight className="ml-2 h-4 w-4" />
-                </Link>
-              </Button>
-            </div>
-            <p className="text-text font-semibold text-lg mb-4">{upcoming.title}</p>
-            <p className="text-muted text-sm">{upcoming.desc}</p>
-          </Card>
-        )}
-
         <Card className="border border-border rounded-xl p-6">
           <CardHeader className="pb-3">
             <CardTitle className="text-base">{label("dashboard.quick_actions")}</CardTitle>
