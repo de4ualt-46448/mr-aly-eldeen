@@ -7,7 +7,6 @@ import {
   Select,
   SelectContent,
   SelectItem,
-  SelectItemText,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
@@ -314,11 +313,9 @@ export function SignupForm({ lang }: SignupFormProps) {
                 onValueChange={(v) => setRelationship(v ?? "")}
                 disabled={loading}
               >
-                <SelectTrigger id="auth-relationship-trigger">
-                  <SelectValue placeholder="Select relationship">
-                    <SelectItemText />
-                  </SelectValue>
-                </SelectTrigger>
+              <SelectTrigger id="auth-relationship-trigger">
+                <SelectValue placeholder="Select relationship" />
+              </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="father">{label("signup.father")}</SelectItem>
                   <SelectItem value="mother">{label("signup.mother")}</SelectItem>
@@ -351,9 +348,7 @@ export function SignupForm({ lang }: SignupFormProps) {
             disabled={loading}
           >
             <SelectTrigger id="auth-role-trigger">
-              <SelectValue placeholder="Select role">
-                <SelectItemText />
-              </SelectValue>
+              <SelectValue placeholder="Select role" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="student">{label("signup.student")}</SelectItem>
