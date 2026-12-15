@@ -8,64 +8,69 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import {
-  Clock,
   BookOpen,
   TrendingUp,
+  Play,
+  FileText,
 } from "lucide-react"
 import { supabase } from "@/lib/supabase"
+import { useAuth } from "@/hooks/useAuth"
 import type { Lang } from "@/lib/i18n"
 import { t } from "@/lib/i18n"
 
-type Role = "student" | "teacher" | "admin"
-
-interface StatItem {
-  label: string
-  value: string
-  desc: string
-  icon: any
-}
-
-interface Activity {
-  time: string
-  action: string
-  target: string
-  status: string
-}
-
 export function DashboardPage({ lang }: { lang: Lang }) {
-  const [stats, setStats] = useState<StatItem[]>([])
-  const [activities, setActivities] = useState<Activity[]>([])
+  const { user } = useAuth()
+  const [stats, setStats] = useState<{ label: string; value: string; desc: string; icon: any }[]>([])
+  const [activities, setActivities] = useState<{ time: string; action: string; target: string; status: string }[]>([])
   const label = (key: string) => t(key as any, lang)
 
   useEffect(() => {
     let mounted = true
-
     async function loadDashboard() {
       try {
-        const { data: { user }, error: userError } = await supabase.auth.getUser()
-        if (mounted && (userError || !user)) {
-          return
-        }
+        if (!user) return
 
-        const userId = user!.id
+        const userId = user.id
 
-        let role: Role = "student"
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("role")
-          .eq("id", userId)
-          .single()
-        if (profile?.role) {
-          role = profile.role as Role
-        }
+        const [progressRes, watchRes, hwRes, exRes, lessonsRes] = await Promise.all([
+          supabase.from("student_progress").select("lesson_id, status, score, updated_at").eq("student_id", userId).order("updated_at", { ascending: false }),
+          supabase.from("video_watch_log").select("video_category_id, watched_at").eq("student_id", userId).order("watched_at", { ascending: false }),
+          supabase.from("homework_submissions").select("homework_question_id, submitted_at").eq("student_id", userId).order("submitted_at", { ascending: false }),
+          supabase.from("exam_submissions").select("exam_id, submitted_at").eq("student_id", userId).order("submitted_at", { ascending: false }),
+          supabase.from("lessons").select("id, title").order("order_index", { ascending: true }),
+        ])
 
-        if (role === "teacher") {
-          await loadTeacherDashboard(userId, mounted)
-        } else if (role === "admin") {
-          await loadAdminDashboard(mounted)
-        } else {
-          await loadStudentDashboard(userId, mounted)
-        }
+        if (!mounted) return
+
+        const progress = progressRes.data ?? []
+        const completed = progress.filter((p) => p.status === "done")
+        const completedCount = completed.length
+        const totalLessons = lessonsRes.data ? lessonsRes.data.length : 0
+        const avgScore =
+          completed.length > 0
+            ? Math.round(completed.reduce((sum, p) => sum + (p.score || 0), 0) / completed.length)
+            : 0
+
+        const videoCount = watchRes.data ? watchRes.data.length : 0
+        const hwCount = hwRes.data ? hwRes.data.length : 0
+        const exCount = exRes.data ? exRes.data.length : 0
+
+        const lessonById = new Map((lessonsRes.data ?? []).map((l: any) => [l.id, l.title]))
+        const activityItems = completed.slice(0, 5).map((p: any) => ({
+          time: timeAgo(p.updated_at),
+          action: "Lesson Completed",
+          target: lessonById.get(p.lesson_id) || "Lesson",
+          status: "completed",
+        }))
+
+        setStats([
+          { label: label("dashboard.lessons_done"), value: `${completedCount} / ${totalLessons}`, desc: "Lessons completed", icon: BookOpen },
+          { label: label("dashboard.videos_watched"), value: `${videoCount}`, desc: "Videos watched", icon: Play },
+          { label: label("dashboard.homework_done"), value: `${hwCount}`, desc: "Homework submitted", icon: FileText },
+          { label: label("dashboard.exams_done"), value: `${exCount}`, desc: "Exams completed", icon: FileText },
+          { label: "GPA", value: `${avgScore}%`, desc: completed.length > 0 ? "Your average" : "No grades yet", icon: TrendingUp },
+        ])
+        setActivities(activityItems.length > 0 ? activityItems : [])
       } catch {
         if (mounted) {
           setStats([])
@@ -78,89 +83,7 @@ export function DashboardPage({ lang }: { lang: Lang }) {
     return () => {
       mounted = false
     }
-  }, [lang])
-
-  async function loadStudentDashboard(userId: string, mounted: boolean) {
-    const { data: progress } = await supabase
-      .from("progress")
-      .select("lesson_id, completed, score, updated_at")
-      .eq("student_id", userId)
-      .order("updated_at", { ascending: false })
-
-    const completed = (progress || []).filter((p) => p.completed)
-    const completedCount = completed.length
-
-    const { data: lessons } = await supabase
-      .from("lessons")
-      .select("id, title, grade_id, order_index")
-      .order("order_index", { ascending: true })
-
-    const totalLessons = lessons ? lessons.length : 0
-    const completionRate = totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0
-    const avgScore =
-      completed.length > 0
-        ? Math.round(completed.reduce((sum, p) => sum + (p.score || 0), 0) / completed.length)
-        : 0
-
-    const lessonById = new Map((lessons || []).map((l) => [l.id, l.title]))
-    const activityItems: Activity[] = completed.slice(0, 5).map((p) => ({
-      time: timeAgo(p.updated_at),
-      action: "Recent Activity",
-      target: lessonById.get(p.lesson_id) || "Lesson",
-      status: "completed",
-    }))
-
-    if (!mounted) return
-
-    setStats([
-      { label: label("stats.students"), value: `${completedCount} hours`, desc: "This week", icon: Clock },
-      {
-        label: label("stats.lessons"),
-        value: `${completedCount} / ${totalLessons}`,
-        desc: `Completion ${completionRate}%`,
-        icon: BookOpen,
-      },
-      {
-        label: "GPA",
-        value: `${avgScore}%`,
-        desc: completed.length > 0 ? "Your average" : "No grades yet",
-        icon: TrendingUp,
-      },
-    ])
-    setActivities(activityItems.length > 0 ? activityItems : [])
-  }
-
-  async function loadTeacherDashboard(userId: string, mounted: boolean) {
-    const { data: classes } = await supabase
-      .from("classes")
-      .select("id, name, grade, teacher_id, created_at")
-      .eq("teacher_id", userId)
-      .order("created_at", { ascending: false })
-
-    if (!mounted) return
-
-    const classCount = classes ? classes.length : 0
-    setStats([
-      { label: "Classes", value: `${classCount}`, desc: "Your classes", icon: Clock },
-      { label: "Lessons", value: "—", desc: "Teacher dashboard", icon: BookOpen },
-      { label: "GPA", value: "—", desc: "Teacher dashboard", icon: TrendingUp },
-    ])
-    setActivities([])
-  }
-
-  async function loadAdminDashboard(mounted: boolean) {
-    const { data: profiles } = await supabase.from("profiles").select("id, role")
-
-    if (!mounted) return
-
-    const total = profiles ? profiles.length : 0
-    setStats([
-      { label: "Total Accounts", value: String(total), desc: "All users", icon: Clock },
-      { label: "Lessons", value: "—", desc: "Admin dashboard", icon: BookOpen },
-      { label: "GPA", value: "—", desc: "Admin dashboard", icon: TrendingUp },
-    ])
-    setActivities([])
-  }
+  }, [user, lang])
 
   function timeAgo(iso: string | null): string {
     if (!iso) return "Sometime ago"
@@ -211,10 +134,10 @@ export function DashboardPage({ lang }: { lang: Lang }) {
           <CardContent className="pt-0">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Button asChild className="w-full">
-                <Link to="/grades">{label("dashboard.start_lesson")}</Link>
+                <Link to="/levels">{label("dashboard.start_lesson")}</Link>
               </Button>
               <Button variant="outline" asChild className="w-full">
-                <Link to="/grades">{label("dashboard.all_lessons")}</Link>
+                <Link to="/levels">{label("dashboard.all_lessons")}</Link>
               </Button>
             </div>
           </CardContent>
@@ -244,9 +167,7 @@ export function DashboardPage({ lang }: { lang: Lang }) {
                       <td className="py-3 text-text">{a.action}</td>
                       <td className="py-3 text-text">{a.target}</td>
                       <td className="py-3">
-                        <span
-                          className={`px-2 py-1 rounded text-xs border font-medium border-green-500/30 bg-green-500/10 text-green-400`}
-                        >
+                        <span className="px-2 py-1 rounded text-xs border font-medium border-green-500/30 bg-green-500/10 text-green-400">
                           Completed
                         </span>
                       </td>

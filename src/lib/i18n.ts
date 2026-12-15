@@ -4,11 +4,11 @@ export type TranslationKey =
   | "site.name"
   | "site.tagline"
   | "nav.home"
-  | "nav.grades"
+  | "nav.levels"
   | "nav.login"
   | "nav.logout"
   | "nav.dashboard_student"
-  | "nav.teacher_classes"
+  | "nav.teacher_dashboard"
   | "nav.admin_dashboard"
   | "hero.title"
   | "hero.subtitle"
@@ -35,6 +35,13 @@ export type TranslationKey =
   | "grades.subtitle"
   | "grades.term"
   | "grades.start_learning"
+  | "levels.title"
+  | "levels.subtitle"
+  | "levels.choose_level"
+  | "courses.title"
+  | "courses.subtitle"
+  | "courses.choose_course"
+  | "courses.no_courses"
   | "lesson.back"
   | "lesson.lesson_not_found"
   | "lesson.no_lessons"
@@ -44,6 +51,14 @@ export type TranslationKey =
   | "lesson.finish"
   | "lesson.correct"
   | "lesson.incorrect"
+  | "lesson.video_categories"
+  | "lesson.watch_video"
+  | "lesson.video_watched"
+  | "lesson.homework"
+  | "lesson.homework_done"
+  | "lesson.exam"
+  | "lesson.exam_done"
+  | "lesson.open_google_sheet"
   | "dashboard.title"
   | "dashboard.subtitle"
   | "dashboard.upcoming_lesson"
@@ -53,6 +68,10 @@ export type TranslationKey =
   | "dashboard.all_lessons"
   | "dashboard.recent_activity"
   | "dashboard.no_activity"
+  | "dashboard.lessons_done"
+  | "dashboard.videos_watched"
+  | "dashboard.homework_done"
+  | "dashboard.exams_done"
   | "admin.title"
   | "admin.subtitle"
   | "admin.account_isolation"
@@ -62,6 +81,23 @@ export type TranslationKey =
   | "admin.enable_google"
   | "admin.run_schema"
   | "admin.back_home"
+  | "admin.add_level"
+  | "admin.add_course"
+  | "admin.add_lesson"
+  | "admin.add_video"
+  | "admin.add_homework"
+  | "admin.add_exam"
+  | "admin.view_students"
+  | "admin.student_progress"
+  | "admin.cannot_see_password"
+  | "admin.level_name"
+  | "admin.course_name"
+  | "admin.lesson_title"
+  | "admin.video_name"
+  | "admin.video_url"
+  | "admin.homework_question"
+  | "admin.google_sheet_url"
+  | "admin.exam_title"
   | "login.title"
   | "login.subtitle"
   | "login.email"
@@ -151,11 +187,11 @@ const translations: Record<Lang, Record<TranslationKey, string>> = {
     "site.name": "Mr. Aly Eldeen",
     "site.tagline": "Math Learning Platform",
     "nav.home": "Home",
-    "nav.grades": "Grades",
+    "nav.levels": "Levels",
     "nav.login": "Login",
     "nav.logout": "Logout",
     "nav.dashboard_student": "Student Dashboard",
-    "nav.teacher_classes": "Manage Classes",
+    "nav.teacher_dashboard": "Teacher Dashboard",
     "nav.admin_dashboard": "Admin Dashboard",
     "hero.title": "Math Learning Platform",
     "hero.subtitle":
@@ -188,6 +224,13 @@ const translations: Record<Lang, Record<TranslationKey, string>> = {
     "grades.subtitle": "Select the grade you study to start browsing lessons and tests.",
     "grades.term": "Term: First",
     "grades.start_learning": "Start Learning",
+    "levels.title": "Choose Your Level",
+    "levels.subtitle": "Select your year level to start browsing courses and lessons.",
+    "levels.choose_level": "Choose Level",
+    "courses.title": "Choose Your Course",
+    "courses.subtitle": "Select a course to browse its lessons.",
+    "courses.choose_course": "Choose Course",
+    "courses.no_courses": "No courses available for this level yet.",
     "lesson.back": "Back to Grades",
     "lesson.lesson_not_found": "Lesson Not Found",
     "lesson.no_lessons": "No lessons found for this grade.",
@@ -197,6 +240,14 @@ const translations: Record<Lang, Record<TranslationKey, string>> = {
     "lesson.finish": "Finish",
     "lesson.correct": "Correct!",
     "lesson.incorrect": "Incorrect.",
+    "lesson.video_categories": "Video Categories",
+    "lesson.watch_video": "Watch Video",
+    "lesson.video_watched": "Video marked as watched",
+    "lesson.homework": "Homework",
+    "lesson.homework_done": "Homework marked as done",
+    "lesson.exam": "Exam",
+    "lesson.exam_done": "Exam marked as done",
+    "lesson.open_google_sheet": "Open Google Sheet",
     "dashboard.title": "Student Dashboard",
     "dashboard.subtitle": "Your personal stats and academic progress",
     "dashboard.upcoming_lesson": "Upcoming Lesson",
@@ -206,6 +257,10 @@ const translations: Record<Lang, Record<TranslationKey, string>> = {
     "dashboard.all_lessons": "All Lessons",
     "dashboard.recent_activity": "Recent Activity",
     "dashboard.no_activity": "No activity yet.",
+    "dashboard.lessons_done": "Lessons Done",
+    "dashboard.videos_watched": "Videos Watched",
+    "dashboard.homework_done": "Homework Done",
+    "dashboard.exams_done": "Exams Done",
     "admin.title": "Admin Dashboard",
     "admin.subtitle": "Manage accounts and data isolation — no account sees another account's data.",
     "admin.account_isolation": "Account Isolation",
@@ -216,6 +271,23 @@ const translations: Record<Lang, Record<TranslationKey, string>> = {
     "admin.enable_google": "Enable the Google provider in Supabase authentication settings and add the redirect URL.",
     "admin.run_schema": "Run supabase/schema.sql in the Supabase SQL Editor to enable RLS policies.",
     "admin.back_home": "Back to Home",
+    "admin.add_level": "Add Level",
+    "admin.add_course": "Add Course",
+    "admin.add_lesson": "Add Lesson",
+    "admin.add_video": "Add Video Category",
+    "admin.add_homework": "Add Homework",
+    "admin.add_exam": "Add Exam",
+    "admin.view_students": "View Students",
+    "admin.student_progress": "Student Progress",
+    "admin.cannot_see_password": "Admin cannot view student passwords.",
+    "admin.level_name": "Level Name",
+    "admin.course_name": "Course Name",
+    "admin.lesson_title": "Lesson Title",
+    "admin.video_name": "Video Name",
+    "admin.video_url": "Video URL",
+    "admin.homework_question": "Homework Question",
+    "admin.google_sheet_url": "Google Sheet URL",
+    "admin.exam_title": "Exam Title",
     "login.title": "Login",
     "login.subtitle": "Enter your account details to access your learning dashboard.",
     "login.email": "Email Address",

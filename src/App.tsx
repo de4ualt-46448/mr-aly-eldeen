@@ -3,13 +3,13 @@ import { Navbar } from "@/components/layout/Navbar"
 import { RequireRole } from "@/components/auth/RequireRole"
 import { ToastProvider } from "@/components/ui/toast"
 import { HomePage } from "@/pages/home/HomePage"
-import { GradePage } from "@/pages/grades/GradePage"
+import { LevelsPage } from "@/pages/levels/LevelsPage"
+import { CoursePage } from "@/pages/courses/CoursePage"
 import { LessonPage } from "@/pages/lesson/LessonPage"
 import { AuthPage } from "@/pages/auth/AuthPage"
 import { DashboardPage } from "@/pages/dashboard/DashboardPage"
 import { AdminPage } from "@/pages/admin/AdminPage"
 import { TeacherDashboardPage } from "@/pages/teacher/TeacherDashboardPage"
-import { ClassManagementPage } from "@/pages/teacher/ClassManagementPage"
 import type { Role } from "@/types"
 import { useLanguage } from "@/context/LanguageContext"
 
@@ -43,8 +43,9 @@ export function App() {
           )}
           <Routes>
             <Route path="/" element={<HomePage lang={lang} />} />
-            <Route path="/grades" element={<GradePage lang={lang} />} />
-            <Route path="/lesson/:gradeId" element={<LessonPage lang={lang} />} />
+            <Route path="/levels" element={<LevelsPage lang={lang} />} />
+            <Route path="/courses/:levelId" element={<CoursePage lang={lang} />} />
+            <Route path="/lesson/:courseId" element={<LessonPage lang={lang} />} />
             <Route path="/login" element={<AuthPage lang={lang} initialMode="login" />} />
             <Route path="/signup" element={<AuthPage lang={lang} initialMode="signup" />} />
             <Route
@@ -68,30 +69,6 @@ export function App() {
               element={
                 <RequireRole allowedRoles={["teacher"]}>
                   <TeacherDashboardPage lang={lang} />
-                </RequireRole>
-              }
-            />
-            <Route
-              path="/teacher/classes"
-              element={
-                <RequireRole allowedRoles={["teacher"]}>
-                  <ClassManagementPage lang={lang} />
-                </RequireRole>
-              }
-            />
-            <Route
-              path="/teacher/classes/create"
-              element={
-                <RequireRole allowedRoles={["teacher"]}>
-                  <ClassManagementPage lang={lang} />
-                </RequireRole>
-              }
-            />
-            <Route
-              path="/teacher/classes/:id"
-              element={
-                <RequireRole allowedRoles={["teacher"]}>
-                  <ClassManagementPage lang={lang} />
                 </RequireRole>
               }
             />

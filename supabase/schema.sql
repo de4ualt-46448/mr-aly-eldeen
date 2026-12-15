@@ -329,13 +329,303 @@ insert into lessons (id, grade_id, title, content, order_index, mcq) values
 on conflict (id) do nothing;
 
 -- ---------------------------------------------------------------------------
+-- Levels (Middle 1/2/3, Senior 1)
+-- ---------------------------------------------------------------------------
+create table if not exists levels (
+  id text primary key,
+  name_ar text not null,
+  name_en text not null,
+  order_index int not null default 0,
+  created_at timestamptz default now()
+);
+
+alter table levels enable row level security;
+
+do $$
+begin
+  drop policy if exists "levels: read all authenticated" on levels;
+  create policy "levels: read all authenticated" on levels
+    for select using (auth.role() = 'authenticated');
+
+  drop policy if exists "levels: admin manage" on levels;
+  create policy "levels: admin manage" on levels
+    for all using (
+      exists (select 1 from profiles where id = auth.uid() and role = 'admin')
+    )
+    with check (
+      exists (select 1 from profiles where id = auth.uid() and role = 'admin')
+    );
+end $$;
+
+-- ---------------------------------------------------------------------------
+-- Courses (belong to a level, created by admin)
+-- ---------------------------------------------------------------------------
+create table if not exists courses (
+  id uuid primary key default gen_random_uuid(),
+  level_id text not null references levels(id) on delete cascade,
+  name text not null,
+  description text,
+  created_by uuid references profiles(id),
+  created_at timestamptz default now()
+);
+
+alter table courses enable row level security;
+
+do $$
+begin
+  drop policy if exists "courses: read all authenticated" on courses;
+  create policy "courses: read all authenticated" on courses
+    for select using (auth.role() = 'authenticated');
+
+  drop policy if exists "courses: admin manage" on courses;
+  create policy "courses: admin manage" on courses
+    for all using (
+      exists (select 1 from profiles where id = auth.uid() and role = 'admin')
+    )
+    with check (
+      exists (select 1 from profiles where id = auth.uid() and role = 'admin')
+    );
+end $$;
+
+-- ---------------------------------------------------------------------------
+-- Lessons (extend existing: add course_id)
+-- ---------------------------------------------------------------------------
+alter table lessons add column if not exists course_id uuid references courses(id) on delete set null;
+
+-- ---------------------------------------------------------------------------
+-- Video categories within a lesson
+-- ---------------------------------------------------------------------------
+create table if not exists video_categories (
+  id uuid primary key default gen_random_uuid(),
+  lesson_id text not null references lessons(id) on delete cascade,
+  name text not null,
+  video_url text not null,
+  order_index int not null default 0,
+  created_at timestamptz default now()
+);
+
+alter table video_categories enable row level security;
+
+do $$
+begin
+  drop policy if exists "video_categories: read all authenticated" on video_categories;
+  create policy "video_categories: read all authenticated" on video_categories
+    for select using (auth.role() = 'authenticated');
+
+  drop policy if exists "video_categories: admin manage" on video_categories;
+  create policy "video_categories: admin manage" on video_categories
+    for all using (
+      exists (select 1 from profiles where id = auth.uid() and role = 'admin')
+    )
+    with check (
+      exists (select 1 from profiles where id = auth.uid() and role = 'admin')
+    );
+end $$;
+
+-- ---------------------------------------------------------------------------
+-- Homework questions (Google Sheet per question)
+-- ---------------------------------------------------------------------------
+create table if not exists homework_questions (
+  id uuid primary key default gen_random_uuid(),
+  lesson_id text not null references lessons(id) on delete cascade,
+  question text not null,
+  google_sheet_url text not null,
+  order_index int not null default 0,
+  created_at timestamptz default now()
+);
+
+alter table homework_questions enable row level security;
+
+do $$
+begin
+  drop policy if exists "homework_questions: read all authenticated" on homework_questions;
+  create policy "homework_questions: read all authenticated" on homework_questions
+    for select using (auth.role() = 'authenticated');
+
+  drop policy if exists "homework_questions: admin manage" on homework_questions;
+  create policy "homework_questions: admin manage" on homework_questions
+    for all using (
+      exists (select 1 from profiles where id = auth.uid() and role = 'admin')
+    )
+    with check (
+      exists (select 1 from profiles where id = auth.uid() and role = 'admin')
+    );
+end $$;
+
+-- ---------------------------------------------------------------------------
+-- Exams (Google Sheet per exam)
+-- ---------------------------------------------------------------------------
+create table if not exists exams (
+  id uuid primary key default gen_random_uuid(),
+  lesson_id text not null references lessons(id) on delete cascade,
+  title text not null,
+  google_sheet_url text not null,
+  order_index int not null default 0,
+  created_at timestamptz default now()
+);
+
+alter table exams enable row level security;
+
+do $$
+begin
+  drop policy if exists "exams: read all authenticated" on exams;
+  create policy "exams: read all authenticated" on exams
+    for select using (auth.role() = 'authenticated');
+
+  drop policy if exists "exams: admin manage" on exams;
+  create policy "exams: admin manage" on exams
+    for all using (
+      exists (select 1 from profiles where id = auth.uid() and role = 'admin')
+    )
+    with check (
+      exists (select 1 from profiles where id = auth.uid() and role = 'admin')
+    );
+end $$;
+
+-- ---------------------------------------------------------------------------
+-- Student lesson progress
+-- ---------------------------------------------------------------------------
+create table if not exists student_progress (
+  id uuid primary key default gen_random_uuid(),
+  student_id uuid not null references profiles(id) on delete cascade,
+  lesson_id text not null references lessons(id) on delete cascade,
+  status text not null default 'not_started' check (status in ('not_started','in_progress','done')),
+  score int check (score between 0 and 100),
+  updated_at timestamptz default now(),
+  unique (student_id, lesson_id)
+);
+
+alter table student_progress enable row level security;
+
+do $$
+begin
+  drop policy if exists "student_progress: students read own" on student_progress;
+  create policy "student_progress: students read own" on student_progress
+    for select using (auth.uid() = student_id);
+
+  drop policy if exists "student_progress: admin read all" on student_progress;
+  create policy "student_progress: admin read all" on student_progress
+    for select using (
+      exists (select 1 from profiles where id = auth.uid() and role = 'admin')
+    );
+
+  drop policy if exists "student_progress: students upsert own" on student_progress;
+  create policy "student_progress: students upsert own" on student_progress
+    for all using (auth.uid() = student_id)
+    with check (auth.uid() = student_id);
+end $$;
+
+-- ---------------------------------------------------------------------------
+-- Video watch log
+-- ---------------------------------------------------------------------------
+create table if not exists video_watch_log (
+  id uuid primary key default gen_random_uuid(),
+  student_id uuid not null references profiles(id) on delete cascade,
+  video_category_id uuid not null references video_categories(id) on delete cascade,
+  watched_at timestamptz default now()
+);
+
+alter table video_watch_log enable row level security;
+
+do $$
+begin
+  drop policy if exists "video_watch_log: students read own" on video_watch_log;
+  create policy "video_watch_log: students read own" on video_watch_log
+    for select using (auth.uid() = student_id);
+
+  drop policy if exists "video_watch_log: admin read all" on video_watch_log;
+  create policy "video_watch_log: admin read all" on video_watch_log
+    for select using (
+      exists (select 1 from profiles where id = auth.uid() and role = 'admin')
+    );
+
+  drop policy if exists "video_watch_log: students insert own" on video_watch_log;
+  create policy "video_watch_log: students insert own" on video_watch_log
+    for insert with check (auth.uid() = student_id);
+end $$;
+
+-- ---------------------------------------------------------------------------
+-- Homework submissions
+-- ---------------------------------------------------------------------------
+create table if not exists homework_submissions (
+  id uuid primary key default gen_random_uuid(),
+  student_id uuid not null references profiles(id) on delete cascade,
+  homework_question_id uuid not null references homework_questions(id) on delete cascade,
+  submitted_at timestamptz default now(),
+  google_sheet_response_url text
+);
+
+alter table homework_submissions enable row level security;
+
+do $$
+begin
+  drop policy if exists "homework_submissions: students read own" on homework_submissions;
+  create policy "homework_submissions: students read own" on homework_submissions
+    for select using (auth.uid() = student_id);
+
+  drop policy if exists "homework_submissions: admin read all" on homework_submissions;
+  create policy "homework_submissions: admin read all" on homework_submissions
+    for select using (
+      exists (select 1 from profiles where id = auth.uid() and role = 'admin')
+    );
+
+  drop policy if exists "homework_submissions: students insert own" on homework_submissions;
+  create policy "homework_submissions: students insert own" on homework_submissions
+    for insert with check (auth.uid() = student_id);
+end $$;
+
+-- ---------------------------------------------------------------------------
+-- Exam submissions
+-- ---------------------------------------------------------------------------
+create table if not exists exam_submissions (
+  id uuid primary key default gen_random_uuid(),
+  student_id uuid not null references profiles(id) on delete cascade,
+  exam_id uuid not null references exams(id) on delete cascade,
+  submitted_at timestamptz default now(),
+  google_sheet_response_url text
+);
+
+alter table exam_submissions enable row level security;
+
+do $$
+begin
+  drop policy if exists "exam_submissions: students read own" on exam_submissions;
+  create policy "exam_submissions: students read own" on exam_submissions
+    for select using (auth.uid() = student_id);
+
+  drop policy if exists "exam_submissions: admin read all" on exam_submissions;
+  create policy "exam_submissions: admin read all" on exam_submissions
+    for select using (
+      exists (select 1 from profiles where id = auth.uid() and role = 'admin')
+    );
+
+  drop policy if exists "exam_submissions: students insert own" on exam_submissions;
+  create policy "exam_submissions: students insert own" on exam_submissions
+    for insert with check (auth.uid() = student_id);
+end $$;
+
+-- ---------------------------------------------------------------------------
+-- Seed: levels
+-- ---------------------------------------------------------------------------
+insert into levels (id, name_ar, name_en, order_index) values
+  ('middle1', 'الصف الأول الإعدادي', 'Middle 1', 1),
+  ('middle2', 'الصف الثاني الإعدادي', 'Middle 2', 2),
+  ('middle3', 'الصف الثالث الإعدادي', 'Middle 3', 3),
+  ('senior1', 'الصف الأول الثانوي', 'Senior 1', 4)
+on conflict (id) do nothing;
+
+-- ---------------------------------------------------------------------------
 -- How to apply this backend
 -- ---------------------------------------------------------------------------
 -- 1. Supabase project → SQL Editor → run this file (supabase/schema.sql).
--- 2. Create the admin user in Authentication > Users, then make them an admin:
---    UPDATE profiles SET role = 'admin' WHERE id = '<auth-users.id>';
+-- 2. Create the admin user in Authentication > Users (email: admin@admin.com,
+--    password: admin1234), then make them an admin:
+--    UPDATE profiles SET role = 'admin' WHERE email = 'admin@admin.com';
+--    (You may need to insert the profile row manually if it does not exist.)
 -- 3. Enable Google provider (Authentication > Providers > Google) and add your
 --    redirect URLs (e.g. http://localhost:5173/auth/callback and production).
 -- 4. Frontend: set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.
 --
 -- Security model: RLS on every table; client writes go through RLS only.
+-- Admin can read all student progress but never sees passwords (Supabase never
+-- exposes password hashes to the client).

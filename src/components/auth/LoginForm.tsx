@@ -48,7 +48,31 @@ export function LoginForm({ lang, onForgotPassword }: LoginFormProps) {
         password,
       })
       if (error) throw error
-      const role = (data.user?.user_metadata?.role as Role) ?? "student"
+
+      if (!data.user) {
+        throw new Error("No user returned")
+      }
+
+      // Verify the user has a profile row (signup may have created auth user
+      // without a profile, which causes silent sign-in failures).
+      const { data: profile, error: profileError } = await supabase
+        .from("profiles")
+        .select("id, role")
+        .eq("id", data.user.id)
+        .single()
+
+      if (profileError || !profile) {
+        await supabase.auth.signOut()
+        toast({
+          title: label("login.failed"),
+          description:
+            "No account profile found. Please sign up first or contact the administrator.",
+          variant: "destructive",
+        })
+        return
+      }
+
+      const role = (profile.role as Role) ?? "student"
       toast({ title: label("login.success"), description: label("login.welcome_back") })
       navigate(getHomePath(role), { replace: true })
     } catch {

@@ -110,34 +110,46 @@ export function SignupForm({ lang }: SignupFormProps) {
       })
       if (error) throw error
 
-      if (data.user) {
-        try {
-          const profileRole = role === "parent" ? "student" : role
-          const { error: profileError } = await supabase.from("profiles").insert({
-            id: data.user.id,
-            email,
-            full_name: name,
-            role: profileRole,
-            student_phone: isParentOrStudent ? studentPhone : undefined,
-            parent_phone: isParentOrStudent ? parentPhone : undefined,
-            relationship: isParentOrStudent ? relationship : undefined,
-            other_relationship:
-              isParentOrStudent && showOtherRelationship ? otherRelationship : undefined,
-          })
-          if (profileError) throw profileError
-        } catch {
-          toast({
-            title: label("signup.account_created"),
-            description: label("signup.profile_failed"),
-            variant: "default",
-          })
-          navigate(getHomePath(role), { replace: true })
-          return
-        }
+      if (!data.user) {
+        toast({
+          title: label("signup.signup_failed"),
+          description: label("signup.check_data"),
+          variant: "destructive",
+        })
+        return
       }
 
+      // If email confirmation is required, the user is not signed in yet.
+      const { data: sessionData } = await supabase.auth.getSession()
+      if (!sessionData.session) {
+        toast({
+          title: label("signup.account_created"),
+          description:
+            "A confirmation email has been sent to " +
+            email +
+            ". Please confirm your email before signing in.",
+          variant: "default",
+        })
+        navigate("/login", { replace: true })
+        return
+      }
+
+      const profileRole = role === "parent" ? "student" : role
+      const { error: profileError } = await supabase.from("profiles").insert({
+        id: data.user.id,
+        email,
+        full_name: name,
+        role: profileRole,
+        student_phone: isParentOrStudent ? studentPhone : undefined,
+        parent_phone: isParentOrStudent ? parentPhone : undefined,
+        relationship: isParentOrStudent ? relationship : undefined,
+        other_relationship:
+          isParentOrStudent && showOtherRelationship ? otherRelationship : undefined,
+      })
+      if (profileError) throw profileError
+
       toast({ title: label("signup.account_created"), description: label("signup.welcome") })
-      navigate(getHomePath(role), { replace: true })
+      navigate(getHomePath(profileRole), { replace: true })
     } catch {
       toast({
         title: label("signup.signup_failed"),

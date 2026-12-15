@@ -18,7 +18,7 @@ import { t } from "@/lib/i18n"
 
 const PUBLIC_ITEMS = [
   { href: "/", labelKey: "nav.home", icon: Home },
-  { href: "/grades", labelKey: "nav.grades", icon: GraduationCap },
+  { href: "/levels", labelKey: "nav.levels", icon: GraduationCap },
 ]
 
 const ROLE_ITEMS: Record<Role, { href: string; labelKey: string; icon: any }[]> = {
@@ -29,7 +29,7 @@ const ROLE_ITEMS: Record<Role, { href: string; labelKey: string; icon: any }[]> 
     { href: "/dashboard", labelKey: "nav.dashboard_student", icon: LayoutDashboard },
   ],
   teacher: [
-    { href: "/teacher/classes", labelKey: "nav.teacher_classes", icon: School },
+    { href: "/teacher", labelKey: "nav.teacher_dashboard", icon: School },
   ],
   admin: [
     { href: "/admin", labelKey: "nav.admin_dashboard", icon: LayoutDashboard },

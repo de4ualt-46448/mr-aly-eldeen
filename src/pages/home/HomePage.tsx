@@ -43,7 +43,7 @@ export function HomePage({ lang }: { lang: Lang }) {
       navigate("/login")
       return
     }
-    navigate("/grades")
+    navigate("/levels")
   }
 
   return (
@@ -64,7 +64,7 @@ export function HomePage({ lang }: { lang: Lang }) {
             <Button
               variant="outline"
               className="px-8 py-3 text-lg"
-              onClick={() => navigate("/grades")}
+              onClick={() => navigate("/levels")}
             >
               {label("hero.browse_grades")}
             </Button>

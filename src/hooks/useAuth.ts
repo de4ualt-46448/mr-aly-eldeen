@@ -68,7 +68,7 @@ function mapUser(u: any): User | null {
 
 export function getHomePath(role: Role) {
   if (role === "admin") return "/admin"
-  if (role === "teacher") return "/teacher/classes"
+  if (role === "teacher") return "/teacher"
   return "/dashboard"
 }
 
