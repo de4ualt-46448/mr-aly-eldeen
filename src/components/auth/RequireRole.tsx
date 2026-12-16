@@ -10,6 +10,8 @@ import type { Role } from "@/types"
  * While auth is still resolving (loading), render nothing so we never
  * redirect to /login prematurely or loop. Once resolved, unauthenticated
  * users go to /login and wrong-role users go to their own home.
+ *
+ * For admin access: ONLY admin@admin.com email is allowed, regardless of role in database.
  */
 export function RequireRole({
   children,
@@ -24,6 +26,12 @@ export function RequireRole({
 
   if (!authenticated || !user) {
     return <Navigate to="/login" replace />
+  }
+
+  // Special admin check: only admin@admin.com can access admin routes
+  const isAdminRoute = allowedRoles.includes("admin")
+  if (isAdminRoute && user.email !== "admin@admin.com") {
+    return <Navigate to={getHomePath(user.role)} replace />
   }
 
   if (!allowedRoles.includes(user.role)) {

@@ -32,6 +32,7 @@ const ROLE_ITEMS: Record<Role, { href: string; labelKey: string; icon: any }[]> 
     { href: "/teacher", labelKey: "nav.teacher_dashboard", icon: School },
   ],
   admin: [
+    // Admin link will be shown conditionally based on email
     { href: "/admin", labelKey: "nav.admin_dashboard", icon: LayoutDashboard },
   ],
 }
@@ -42,7 +43,10 @@ export function Navbar({ lang }: { lang: Lang }) {
   const [open, setOpen] = useState(false)
   const role = user?.role
 
-  const roleItems = authenticated && role ? ROLE_ITEMS[role] : []
+  const isAdminUser = authenticated && user?.email === "admin@admin.com"
+  const roleItems = authenticated && role
+    ? (role === "admin" && !isAdminUser ? [] : ROLE_ITEMS[role])
+    : []
   const showLogin = !authenticated
 
   const label = (key: string) => t(key as any, lang)
