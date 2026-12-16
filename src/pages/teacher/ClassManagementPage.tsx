@@ -121,7 +121,7 @@ export function ClassManagementPage({ lang }: { lang: Lang }) {
                 <Label htmlFor="grade">Grade Level</Label>
                 <Select value={grade} onValueChange={(v) => setGrade(v ?? "")}>
                   <SelectTrigger id="grade">
-                    <SelectValue placeholder="Select grade" />
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="grade1">Grade 1</SelectItem>

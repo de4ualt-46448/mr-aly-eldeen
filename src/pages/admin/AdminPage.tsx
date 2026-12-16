@@ -52,6 +52,15 @@ export function AdminPage({ lang }: { lang: Lang }) {
   const [formLoading, setFormLoading] = useState(false)
   const label = (key: string) => t(key as any, lang)
 
+  // Security: Only admin@admin.com can access admin settings
+  // This is a defense-in-depth check in addition to the route guard
+  if (user?.email !== "admin@admin.com") {
+    // Redirect to appropriate home page based on role
+    const homePath = user?.role === "teacher" ? "/teacher" : "/dashboard"
+    navigate(homePath, { replace: true })
+    return null
+  }
+
   // Form states
   const [levelName, setLevelName] = useState("")
   const [courseLevel, setCourseLevel] = useState("")
@@ -417,7 +426,7 @@ export function AdminPage({ lang }: { lang: Lang }) {
                 <Label htmlFor="admin-course-level">Level</Label>
                 <Select value={courseLevel} onValueChange={(v) => setCourseLevel(v ?? "")} disabled={formLoading}>
                   <SelectTrigger id="admin-course-level">
-                    <SelectValue placeholder="Select level" />
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {levelOptions.map((o) => (
@@ -470,7 +479,7 @@ export function AdminPage({ lang }: { lang: Lang }) {
                 <Label htmlFor="admin-lesson-course">Course</Label>
                 <Select value={lessonCourse} onValueChange={(v) => setLessonCourse(v ?? "")} disabled={formLoading}>
                   <SelectTrigger id="admin-lesson-course">
-                    <SelectValue placeholder="Select course" />
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {courseOptions.map((o) => (
@@ -523,7 +532,7 @@ export function AdminPage({ lang }: { lang: Lang }) {
                 <Label htmlFor="admin-video-lesson">Lesson</Label>
                 <Select value={videoLesson} onValueChange={(v) => setVideoLesson(v ?? "")} disabled={formLoading}>
                   <SelectTrigger id="admin-video-lesson">
-                    <SelectValue placeholder="Select lesson" />
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {lessonOptions.map((o) => (
@@ -577,7 +586,7 @@ export function AdminPage({ lang }: { lang: Lang }) {
                 <Label htmlFor="admin-hw-lesson">Lesson</Label>
                 <Select value={hwLesson} onValueChange={(v) => setHwLesson(v ?? "")} disabled={formLoading}>
                   <SelectTrigger id="admin-hw-lesson">
-                    <SelectValue placeholder="Select lesson" />
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {lessonOptions.map((o) => (
@@ -631,7 +640,7 @@ export function AdminPage({ lang }: { lang: Lang }) {
                 <Label htmlFor="admin-exam-lesson">Lesson</Label>
                 <Select value={examLesson} onValueChange={(v) => setExamLesson(v ?? "")} disabled={formLoading}>
                   <SelectTrigger id="admin-exam-lesson">
-                    <SelectValue placeholder="Select lesson" />
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {lessonOptions.map((o) => (

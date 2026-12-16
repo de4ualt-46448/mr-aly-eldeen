@@ -119,21 +119,8 @@ export function SignupForm({ lang }: SignupFormProps) {
         return
       }
 
-      // If email confirmation is required, the user is not signed in yet.
-      const { data: sessionData } = await supabase.auth.getSession()
-      if (!sessionData.session) {
-        toast({
-          title: label("signup.account_created"),
-          description:
-            "A confirmation email has been sent to " +
-            email +
-            ". Please confirm your email before signing in.",
-          variant: "default",
-        })
-        navigate("/login", { replace: true })
-        return
-      }
-
+      // Always create the profile immediately after signup, regardless of email confirmation status.
+      // This ensures the user can sign in once email is confirmed (or immediately if email confirmation is disabled in Supabase).
       const profileRole = role === "parent" ? "student" : role
       const { error: profileError } = await supabase.from("profiles").insert({
         id: data.user.id,
@@ -148,8 +135,18 @@ export function SignupForm({ lang }: SignupFormProps) {
       })
       if (profileError) throw profileError
 
-      toast({ title: label("signup.account_created"), description: label("signup.welcome") })
-      navigate(getHomePath(profileRole), { replace: true })
+      // Check if session exists (email confirmation disabled in Supabase)
+      const { data: sessionData } = await supabase.auth.getSession()
+      if (sessionData.session) {
+        // User is already signed in (email confirmation disabled)
+        toast({ title: label("signup.account_created"), description: label("signup.welcome") })
+        navigate(getHomePath(profileRole), { replace: true })
+      } else {
+        // Email confirmation is required - user needs to confirm email before signing in
+        // Don't show "email sent" message - just redirect to login with success message
+        toast({ title: label("signup.account_created"), description: label("signup.welcome") })
+        navigate("/login", { replace: true })
+      }
     } catch {
       toast({
         title: label("signup.signup_failed"),
@@ -327,7 +324,7 @@ export function SignupForm({ lang }: SignupFormProps) {
                 disabled={loading}
               >
               <SelectTrigger id="auth-relationship-trigger">
-                <SelectValue placeholder="Select relationship" />
+                <SelectValue />
               </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="father"><SelectItemText>{label("signup.father")}</SelectItemText></SelectItem>
@@ -361,7 +358,7 @@ export function SignupForm({ lang }: SignupFormProps) {
             disabled={loading}
           >
             <SelectTrigger id="auth-role-trigger">
-              <SelectValue placeholder="Select role" />
+              <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="student"><SelectItemText>{label("signup.student")}</SelectItemText></SelectItem>
